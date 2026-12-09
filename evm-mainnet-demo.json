@@ -1,0 +1,54 @@
+{
+  "version": "evm-demo/1",
+  "observations": [
+    {
+      "chain": "Arbitrum One",
+      "rpc": "https://arb1.arbitrum.io/rpc",
+      "second_rpc": "https://arbitrum-one-rpc.publicnode.com",
+      "chain_id": 42161,
+      "genesis": "7ee576b35482195fc49205cec9af72ce14f003b9ae69f6ba0faef4514be8b442",
+      "height": 531620761,
+      "block": "72871cfda4af1f4330f90bfb394baf80b635b7d7a1961f874bbc01d61750a0a9",
+      "state": "79fdf0e85107ef3e8d8cf1d4b699db89bca48ae427aa6abe9053ed52e7037d03",
+      "sha256": "ca9ba3a80d8c7fdab9db19a4b55cf29f4e6762c90b78289a4ccca24010563838",
+      "model_tokens": 1317,
+      "preimage_hex": "547269706c654e6f64652f65766d2d64656d6f2f763100000000000000000000000000000000000000000000000000000000000000a4b17ee576b35482195fc49205cec9af72ce14f003b9ae69f6ba0faef4514be8b442000000001fafe39972871cfda4af1f4330f90bfb394baf80b635b7d7a1961f874bbc01d61750a0a979fdf0e85107ef3e8d8cf1d4b699db89bca48ae427aa6abe9053ed52e7037d0301"
+    },
+    {
+      "chain": "Base",
+      "rpc": "https://mainnet.base.org",
+      "chain_id": 8453,
+      "genesis": "f712aa9241cc24369b143cf6dce85f0902a9731e70d66818a3a5845b296c73dd",
+      "height": 68001622,
+      "block": "7f72e7d87732baa6bdfeb7ce8f32dee57b6cb87a35a1eac548047bb713ce93e0",
+      "state": "2d5d12ba4bb3d8031fd16797e22fbd9bfe25767f946d73620993b64659a84fef",
+      "sha256": "b511cd8102b371035530ff447d55ae4ac83939bc21ceaa5632e1634e09128865",
+      "model_tokens": 1317,
+      "preimage_hex": "547269706c654e6f64652f65766d2d64656d6f2f7631000000000000000000000000000000000000000000000000000000000000002105f712aa9241cc24369b143cf6dce85f0902a9731e70d66818a3a5845b296c73dd00000000040d9f567f72e7d87732baa6bdfeb7ce8f32dee57b6cb87a35a1eac548047bb713ce93e02d5d12ba4bb3d8031fd16797e22fbd9bfe25767f946d73620993b64659a84fef01"
+    },
+    {
+      "chain": "OP Mainnet",
+      "rpc": "https://mainnet.optimism.io",
+      "chain_id": 10,
+      "genesis": "7ca38a1916c42007829c55e69d3e9a73265554b586a499015373241b8a3fa48b",
+      "height": 160595907,
+      "block": "8047fa3230ecfa4d0bc59e792114f48a463cb387f61b2427f59ad53389041281",
+      "state": "4218c835d3f82dde80efe7803b554efe8de9b5440570893ea8ace32bf25a0b09",
+      "sha256": "49fad486079ecb52fdbeccfc6e1841f191bc87a71138910b9b13e4c76b674a96",
+      "model_tokens": 1317,
+      "preimage_hex": "547269706c654e6f64652f65766d2d64656d6f2f763100000000000000000000000000000000000000000000000000000000000000000a7ca38a1916c42007829c55e69d3e9a73265554b586a499015373241b8a3fa48b0000000009927fc38047fa3230ecfa4d0bc59e792114f48a463cb387f61b2427f59ad533890412814218c835d3f82dde80efe7803b554efe8de9b5440570893ea8ace32bf25a0b0901"
+    }
+  ],
+  "batch_preimage_hex": "547269706c654e6f64652f65766d2d64656d6f2d62617463682f7631000000000349fad486079ecb52fdbeccfc6e1841f191bc87a71138910b9b13e4c76b674a96b511cd8102b371035530ff447d55ae4ac83939bc21ceaa5632e1634e09128865ca9ba3a80d8c7fdab9db19a4b55cf29f4e6762c90b78289a4ccca24010563838",
+  "batch_sha256": "0daa80a038366e51e31d04d675debd817dc304c28e941a42a2cfd7ff0cf434e8",
+  "batch_model_tokens": 1317,
+  "checks": [
+    "circuit parity",
+    "changed state root rejected",
+    "dropped chain rejected",
+    "order invariant"
+  ],
+  "scope": "public RPC finalized-tag observations with numeric-height cross-check; not independent consensus or L1 settlement proof",
+  "signed": false,
+  "anchored": false
+}

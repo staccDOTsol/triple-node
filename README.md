@@ -1,6 +1,6 @@
 # Triple Node
 
-**Quantum-proofing the receipt. Zero forks.**
+**Quantum-resistant receipts. Zero source-chain forks.**
 
 Bitcoin and HoloSol check their own chains. Qwencoin anchors one SHA-256 receipt for what they observed, computed by a circuit compiled into model weights. No bridge, watchtower, or rule change on either source chain.
 
@@ -33,6 +33,14 @@ All three flags were exercised on AMD against the official RPCs. They read a fin
 ## Verify more than one receipt
 
 The [batching CLI](BATCH.md) packs four verified observations into one tested Qwencoin regtest anchor and proves individual membership. The [EVM observer](EVM.md) reads explicit chain IDs and finalized block hashes without paying, signing, or anchoring.
+
+## EVM mainnet receipt demo
+
+One batch binds finalized-tag public RPC observations from Arbitrum One (block **531,620,761**), Base (**68,001,622**), and OP Mainnet (**160,595,907**). A second Arbitrum endpoint returned the same block hash and state root. The model circuit and ordinary SHA-256 produced the same batch digest; changing a state root or dropping a chain broke the match.
+
+[View the demo data and digest](evm-mainnet-demo.json) · [Check the evidence and its limits](EVM.md#three-chain-demo).
+
+These are public RPC observations. They are not independent consensus verification or proof of Ethereum L1 settlement. Nothing was signed, paid for, or anchored on mainnet.
 
 ## Try the release
 

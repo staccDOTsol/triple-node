@@ -20,6 +20,39 @@ canonical state. For a rollup or other EVM network the execution state root is
 an **RPC observation**, not proof of L1 settlement, finality, or withdrawal
 availability.
 
+## Three-chain demo
+
+The [demo data](evm-mainnet-demo.json) records the chain ID, genesis hash, block hash,
+execution state root, and exact digest preimage for each public RPC observation.
+
+| Chain | Chain ID | Block returned under the finalized tag |
+| --- | ---: | ---: |
+| Arbitrum One | 42161 | 531,620,761 |
+| Base | 8453 | 68,001,622 |
+| OP Mainnet | 10 | 160,595,907 |
+
+The selected public RPC for each chain returned the same block hash and state root
+when queried again at that numeric height. A second Arbitrum One provider also
+matched. This checks consistency of the returned data, not the providers'
+independence, Ethereum L1 settlement, or L2 withdrawal eligibility.
+
+Batch SHA-256: `0daa80a038366e51e31d04d675debd817dc304c28e941a42a2cfd7ff0cf434e8`.
+
+Ordinary SHA-256 and the Qwencoin model circuit agreed for all three preimages
+and the batch. The demo checks rejected a changed state root and an omitted
+chain, and confirmed that reordering observations did not change the digest;
+the batch sorts leaves by numeric chain ID.
+
+To reproduce the digest from the recorded batch preimage without contacting
+any RPC:
+
+```sh
+python3 -c 'import hashlib,json; d=json.load(open("evm-mainnet-demo.json")); h=hashlib.sha256(bytes.fromhex(d["batch_preimage_hex"])).hexdigest(); assert h==d["batch_sha256"]; print(h)'
+```
+
+This demo used no wallet, signing, x402 payment, or mainnet anchor. It
+did not test HoloSol's paid RPC route or independently verify L1 settlement.
+
 ## Operator-controlled Ethereum Mainnet client pair
 
 For an opt-in cross-check using your own synchronized Ethereum execution and
