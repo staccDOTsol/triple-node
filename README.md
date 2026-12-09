@@ -30,6 +30,10 @@ This is a local proof of hash binding and regtest inclusion, not a public Signet
 
 All three flags were exercised on AMD against the official RPCs. They read a finalized Solana blockhash, verify the selected cluster's genesis, and never sign, spend, or create an anchor. [Network details](NETWORKS.md).
 
+## Verify more than one receipt
+
+The [batching CLI](BATCH.md) packs four verified observations into one tested Qwencoin regtest anchor and proves individual membership. The [EVM observer](EVM.md) reads explicit chain IDs and finalized block hashes without paying, signing, or anchoring.
+
 ## Try the release
 
 - [Hugging Face replay and card](https://huggingface.co/spaces/staccs/triple-node)

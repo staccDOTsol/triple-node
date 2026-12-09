@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, copy, contextlib, json, os, pathlib, re, secrets, socket, subprocess, time, urllib.request
+import argparse, copy, contextlib, json, os, pathlib, re, secrets, socket, subprocess, sys, time, urllib.request
 from receipt import ANCHOR, B58, Model, binding, encode, source, standard
 ROOT=pathlib.Path(__file__).resolve().parent
 
@@ -65,7 +65,7 @@ def has_anchor(q,txid,block,expected):
     script=(b"\x6a"+bytes([len(expected)])+expected).hex()
     return any(t["txid"]==txid and any(v["scriptPubKey"]["hex"]==script for v in t["vout"]) for t in txs)
 
-def run(work,base,holo_bin,mode):
+def run(work,base,holo_bin,mode,batch_demo=False):
     # mkdir without exist_ok: never reuse a ledger, wallet, port identity, or challenge.
     work.mkdir(mode=0o700,parents=True)
     for name in ("btc","qwc","sol"): (work/name).mkdir(mode=0o700)
@@ -83,14 +83,14 @@ def run(work,base,holo_bin,mode):
             stack.callback(stop)
             procs.append((p,log))
         for name,binary,port in [("btc",ROOT/"bin/btc/bitcoind",base),("qwc",ROOT/"bin/qwc/bin/qwencoind",base+1)]:
-            start(name,[binary,"-regtest",f"-datadir={work/name}",f"-rpcport={port}","-rpcbind=127.0.0.1","-listen=0","-connect=0","-dnsseed=0","-discover=0","-printtoconsole=1","-dbcache=32","-keypool=4","-fallbackfee=0.00020000"])
+            start(name,[binary,"-regtest",f"-datadir={work/name}",f"-rpcport={port}","-rpcbind=127.0.0.1","-listen=0","-connect=0","-dnsseed=0","-discover=0","-printtoconsole=1","-dbcache=32","-keypool=4","-fallbackfee=0.00020000","-keypool=4"])
         btc=Btc(ROOT/"bin/btc/bitcoin-cli",work/"btc",base,work)
         q=Btc(ROOT/"bin/qwc/bin/qwencoin-cli",work/"qwc",base+1,work)
         h=Holo(base+2,work/"sol")
         eventually(lambda:btc.genesis() and q.genesis(),procs)
         for n in (btc,q): n.call("createwallet","receipt-lab")
         a=btc.call("getnewaddress")
-        mined=btc.call("generatetoaddress",3,a)
+        mined=btc.call("generatetoaddress",6 if batch_demo else 3,a)
         print(json.dumps({"bitcoin_fresh_blocks":mined,"qwc_fresh_height":q.height()}),flush=True)
         model=Model(ROOT/"bin/qwc/exec/libqsha.so")
         require(model(b"abc")[0]==standard(b"abc"),"known SHA-256 vector")
@@ -109,6 +109,36 @@ def run(work,base,holo_bin,mode):
         solslot,(solbank,solblock)=eventually(finalized,procs,100)
         r={"lab":secrets.token_hex(32),"btc_genesis":btc.genesis(),"btc_height":1,
            "btc_header":btc.header(mined[0]),"sol_genesis":h.genesis(),"sol_slot":solslot,"sol_bank":solbank,"sol_block":solblock}
+        if batch_demo:
+            batch_path,proof_path,rows_path=work/"batch.json",work/"member-proof.json",work/"batch-input.json"
+            rows=[dict(r,lab=secrets.token_hex(32),btc_height=i,btc_header=btc.header(mined[i-1])) for i in range(1,5)]
+            rows_path.write_text(json.dumps(rows))
+            argv=[sys.executable,str(ROOT/"batch.py")]
+            subprocess.run(argv+["build",str(rows_path),str(batch_path),"--network","regtest",
+                "--btc-cli",str(ROOT/"bin/btc/bitcoin-cli"),"--btc-datadir",str(work/"btc"),
+                "--btc-rpc-port",str(base),"--holo-ledger",str(work/"sol"),
+                "--holo-rpc-port",str(base+2),"--qsha-library",str(ROOT/"bin/qwc/exec/libqsha.so")],check=True)
+            obj=json.loads(batch_path.read_text())
+            body=bytes.fromhex(obj["anchor_payload"])
+            rawtx=q.call("createrawtransaction",[],[{"data":body.hex()}])
+            funded=q.call("fundrawtransaction",rawtx)["hex"]
+            signed=q.call("signrawtransactionwithwallet",funded)
+            require(signed["complete"],"test batch wallet failed to sign")
+            txid=q.call("sendrawtransaction",signed["hex"])
+            block=q.call("generatetoaddress",1,qaddr)[0]
+            require(has_anchor(q,txid,block,body),"Qwencoin batch script inclusion")
+            subprocess.run(argv+["prove",str(batch_path),"1",str(proof_path)],check=True)
+            subprocess.run(argv+["verify",str(proof_path),"--expected-payload",body.hex()],check=True)
+            proof=json.loads(proof_path.read_text());proof["receipt"]["sol_slot"]+=1
+            altered=work/"invalid-proof.json";altered.write_text(json.dumps(proof))
+            failure=subprocess.run(argv+["verify",str(altered),"--expected-payload",body.hex()],capture_output=True,text=True)
+            require(failure.returncode==1 and "does not match" in failure.stderr,"modified proof not rejected")
+            summary={k:obj[k] for k in ("version","count","root","anchor_payload","model_tokens")}
+            summary.update({"qwc_height":q.height(),"qwc_txid":txid,"qwc_block":block,
+                            "proof_siblings":len(proof["siblings"]),"altered_proof":"rejected"})
+            (work/"batch-run-proof.json").write_text(json.dumps(summary,indent=2)+"\n")
+            print(json.dumps(summary,indent=2),flush=True)
+            return
         raw=encode(r)
         digest=standard(raw)
         require(source(r,btc,h),"canonical source check")
@@ -139,6 +169,8 @@ if __name__=="__main__":
     p.add_argument("--port-base",type=int,default=29100)
     p.add_argument("--holosol-validator",type=pathlib.Path,default=ROOT/"bin/holo/solana-test-validator")
     p.add_argument("--mode",choices=["partial","full"],default="full")
+    p.add_argument("--batch-demo",action="store_true",help="anchor and prove a batch on fresh offline regtest nodes")
     a=p.parse_args()
+    require(not a.batch_demo or a.mode=="full","batch demo requires all three test nodes")
     require(1024<=a.port_base<=65000,"port base out of range")
-    run(a.work.resolve(),a.port_base,a.holosol_validator.resolve(),a.mode)
+    run(a.work.resolve(),a.port_base,a.holosol_validator.resolve(),a.mode,a.batch_demo)

@@ -1,0 +1,10 @@
+FROM jrsdunn/triple-node@sha256:eb34d471f3485e7dadd870bf3da5143feaa31abf3aeb4fdb4bd2c48de4cba6e1
+LABEL org.opencontainers.image.title="Triple Node batch receipt tool" \
+      org.opencontainers.image.source="https://github.com/staccDOTsol/triple-node" \
+      org.opencontainers.image.version="0.1.0" \
+      org.opencontainers.image.description="Build, prove, and verify batched commitments; no signing or broadcasting"
+WORKDIR /opt/triple-node
+COPY batch.py lab.py ./
+USER 65532:65532
+ENTRYPOINT ["python3", "/opt/triple-node/batch.py"]
+CMD ["--help"]

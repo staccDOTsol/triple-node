@@ -3,3 +3,5 @@
 !lab.py
 !receipt.py
 !live_probe.py
+!Dockerfile.batch
+!batch.py

@@ -1,0 +1,12 @@
+{
+  "version": "tnbatch/1",
+  "count": 4,
+  "root": "1c8588714f2aca435b2875130ac2661dc02d25dd6b4ffbdd56a6bb622b43d18c",
+  "anchor_payload": "544e423147babdf87088cf74d95c5895c73849536c4732afe516d36b250b24dc2bd6a1cb",
+  "model_tokens": 876,
+  "qwc_height": 102,
+  "qwc_txid": "526b470847f0019d73c4749cd52729923a2ca6f72dc87349c85815a9030683ae",
+  "qwc_block": "58464a66a9c593e672e5b05b1fdd8deb2bcc02a76da865b62fa58da899630ee2",
+  "proof_siblings": 2,
+  "altered_proof": "rejected"
+}
