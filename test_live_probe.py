@@ -12,7 +12,7 @@ class FakeRPC:
     def __init__(self, network, **responses):
         self.calls = []
         self.responses = dict(getGenesisHash=p.CLUSTERS[network][1], getSlot=100,
-                              getBlocks=[98, 99], getBlock=BLOCK, **{})
+                              getBlocks=[98, 99], getBlock=BLOCK)
         self.responses.update(responses)
 
     def call(self, method, params):
@@ -21,7 +21,7 @@ class FakeRPC:
 
 
 class TestProbe(unittest.TestCase):
-    def test_both_networks_and_hash_boundary(self):
+    def test_all_networks_and_hash_boundary(self):
         for network in p.CLUSTERS:
             with self.subTest(network=network):
                 rpc = FakeRPC(network)
@@ -37,7 +37,7 @@ class TestProbe(unittest.TestCase):
                 self.assertEqual(rpc.calls[-1][1][1]["commitment"], "finalized")
 
     def test_wrong_network_exits_before_slot_or_block_reads(self):
-        rpc = FakeRPC("testnet")
+        rpc = FakeRPC("mainnet")
         with self.assertRaisesRegex(p.ProbeError, "does not match"):
             p.observe("devnet", rpc)
         self.assertEqual(rpc.calls, [("getGenesisHash", [])])
@@ -63,8 +63,8 @@ class TestProbe(unittest.TestCase):
             open_request.assert_not_called()
         self.assertIsNone(p.NoRedirect().redirect_request(None, None, 301, "", None, "https://other"))
 
-    def test_cli_requires_network_and_rejects_mainnet(self):
-        for args in [[], ["--network", "mainnet"], ["--devnet", "--testnet"]]:
+    def test_cli_requires_network_and_rejects_unknown_network(self):
+        for args in [[], ["--network", "unknown"], ["--devnet", "--testnet"], ["--testnet", "--mainnet"]]:
             with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as err:
                 p.main(args)
             self.assertEqual(err.exception.code, 2)
@@ -76,6 +76,13 @@ class TestProbe(unittest.TestCase):
                 self.assertEqual(p.main(["--testnet", "--slot", "99"]), 0)
             rpc.assert_called_once_with(p.CLUSTERS["testnet"][0])
             self.assertIn('"network": "testnet"', stdout.getvalue())
+
+    def test_mainnet_explicit_modes_pin_beta_url(self):
+        for args in [["--mainnet"], ["--network", "mainnet"]]:
+            with self.subTest(args=args), patch.object(p, "ReadOnlyRPC", return_value=FakeRPC("mainnet")) as rpc:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(p.main(args), 0)
+                rpc.assert_called_once_with("https://api.mainnet-beta.solana.com")
 
     def test_endpoint_restrictions(self):
         for value in ["http://api.devnet.solana.com", "https://user:pass@solana.com",

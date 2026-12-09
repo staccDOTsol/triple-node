@@ -10,6 +10,7 @@ import urllib.request
 # https://solana.com/developers/docs/references/clusters
 # https://github.com/solana-labs/solana/blob/master/sdk/src/genesis_config.rs
 CLUSTERS = {
+    "mainnet": ("https://api.mainnet-beta.solana.com", "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"),
     "devnet": ("https://api.devnet.solana.com", "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"),
     "testnet": ("https://api.testnet.solana.com", "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY"),
 }
@@ -135,6 +136,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--network", choices=tuple(CLUSTERS))
+    mode.add_argument("--mainnet", dest="network", action="store_const", const="mainnet")
     mode.add_argument("--devnet", dest="network", action="store_const", const="devnet")
     mode.add_argument("--testnet", dest="network", action="store_const", const="testnet")
     parser.add_argument("--rpc-url", help="optional HTTPS endpoint; reported genesis must match")
