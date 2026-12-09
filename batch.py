@@ -235,7 +235,7 @@ def main(argv=None):
             write_json(a.output,prove(read_json(a.input),a.index))
         else:
             print(json.dumps(verify(read_json(a.proof,8192),a.expected_payload),sort_keys=True))
-    except (OSError,RuntimeError,ValueError,KeyError,TypeError,AttributeError) as exc:
+    except (BatchError,OSError,RuntimeError,ValueError,KeyError,TypeError,AttributeError) as exc:
         print("Triple Node batch rejected: "+str(exc),file=sys.stderr)
         return 1
     return 0
