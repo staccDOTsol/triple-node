@@ -1,0 +1,25 @@
+{
+  "receipt": {
+    "lab": "caeefdd12deaafaf2c7ef7123de8f5bbfbdd73878dc7e91d6a598c00ed4e3ba8",
+    "btc_genesis": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+    "btc_height": 1,
+    "btc_header": "0000002006226e46111a0b59caaf126043eb5bbf28c34f3a5e332a1fc7b2b73cf188910ff23adc4354ea9ec538587a5dceb2b783ba03fd85d1999c4f794a2d52d3114c3415d6186bffff7f2000000000",
+    "sol_genesis": "6fGXFqEwZanXwPhR2auntXVhGc2NBE22x3V3CmXXjBf4",
+    "sol_slot": 1,
+    "sol_bank": "73f2jGDNqVGKa51W6MoazhxJDwnPgbCnDCLLvGqsorqj",
+    "sol_block": "HqAKexBZyojX2cEDWJ3n7N9rv74cMrF6R6X9mTqo1weT"
+  },
+  "digest": "66eb26ee39310f040f7af277bc9d5f46f09074951c6edcad22f74272e9c2840a",
+  "circuit_tokens": 2199,
+  "bytes": 278,
+  "qwc_txid": "1477f8f96424bea487cf503439ed121ac83c999559b41b2acaf69ba719375b02",
+  "qwc_block": "5de259e11e7cf88ebad12bce3d36daa9087525aa416eb46f1808d38895501326",
+  "qwc_height": 102,
+  "checks": [
+    "source validation",
+    "circuit parity",
+    "confirmed OP_RETURN",
+    "tampered commitment rejected",
+    "rehash of false claim accepted by hash check and rejected by source check"
+  ]
+}
