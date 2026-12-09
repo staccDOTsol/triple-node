@@ -4,6 +4,15 @@
 
 Bitcoin and HoloSol check their own chains. Qwencoin anchors one SHA-256 receipt for what they observed, computed by a circuit compiled into model weights. No bridge, watchtower, or rule change on either source chain.
 
+## HoloSol is Solana in the house
+
+HoloSol runs the Solana mainnet protocol through an Agave fork. The fork changes how your node stores and serves evidence, not which chain it follows. It keeps a compact index in memory, puts account rows on NVMe, seals account history into local E8-LZ4 archives, and cuts redundant gossip. That gives an operator a path to verify locally instead of renting somebody else's view through RPC.
+
+The project's [Frankfurt measurements](https://github.com/staccDOTsol/agave/blob/main/STATUS.md#mainnet-and-rpc) show one live mainnet run with the archive enabled, a hard cap of **8 cores / 32 GiB**, zero swap, roughly **35 Mbps down / 4.2 Mbps up**, and **2,759 of 2,759** successful live and historical RPC requests during the test. That's a measured server workload with home-class CPU and RAM limits. It doesn't establish sustained voting, full RPC indexing, unlimited retention, or Wi-Fi operation on every home machine.
+
+The point: **Solana's verification doesn't have to be a service you rent.** NVMe capacity, retention and operational stability are still real constraints. Triple Node uses a local check when available, then anchors the resulting receipt independently.
+
+
 ## What actually ran
 
 On AMD, a fresh Bitcoin regtest block and a finalized HoloSol local slot produced a 278-byte receipt. The model circuit and ordinary SHA-256 agreed. Qwencoin regtest included the anchor at height 102. The harness rejected both altered bytes and a false bank-hash claim that was correctly rehashed.
