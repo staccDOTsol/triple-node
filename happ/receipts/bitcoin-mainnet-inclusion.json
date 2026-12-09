@@ -1,0 +1,26 @@
+{
+  "checkpoint_sha256": "f76b95b4f943e07ff0f38f70ba0cc377e26a77bfe78573083d5a3a563a812024",
+  "proof_sha256": "9e4b6b4cca255fe6d978779ae36bf0f11370661828b5024e91e488bb09bb1bb9",
+  "verified_against": [
+    {
+      "provider": "https://blockstream.info/api",
+      "block": "00000000000000000000b4636d131bc352efc67a0c43d9661af47666a09b86fd",
+      "height": 979368,
+      "tip": 979374,
+      "confirmations": 7,
+      "header_hex": "0000002a45a901ff8e948aee6e8e3d0e22ae6f439bcab879d5390100000000000000000084a4c60e66d297be1cfd241d94a3f67d6090c2c715d32e5f8d8960a816188ce36fe4186ba3f00117d6a4bc8c",
+      "header_time": 1796793455,
+      "merkle_root": "e38c1816a860898d5f2ed315c7c290607df6a3941d24fd1cbe97d2660ec6a484"
+    },
+    {
+      "provider": "https://mempool.space/api",
+      "block": "00000000000000000000b4636d131bc352efc67a0c43d9661af47666a09b86fd",
+      "height": 979368,
+      "tip": 979374,
+      "confirmations": 7,
+      "header_hex": "0000002a45a901ff8e948aee6e8e3d0e22ae6f439bcab879d5390100000000000000000084a4c60e66d297be1cfd241d94a3f67d6090c2c715d32e5f8d8960a816188ce36fe4186ba3f00117d6a4bc8c",
+      "header_time": 1796793455,
+      "merkle_root": "e38c1816a860898d5f2ed315c7c290607df6a3941d24fd1cbe97d2660ec6a484"
+    }
+  ]
+}

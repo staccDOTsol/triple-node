@@ -26,7 +26,7 @@ The same synthetic 36-byte HAP1 checkpoint was published separately from the blo
 | Solana mainnet | [Finalized Memo v2 transaction](https://explorer.solana.com/tx/2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK), slot **479,272,200**. One memo, no transfer. | 5,000 lamports |
 | Qwencoin mainnet | [Transaction inclusion evidence](https://staccs-triple-node.static.hf.space/happ/receipts/qwencoin-mainnet-inclusion.json), block **17,728**. | 477 atoms |
 | Arbitrum One | [Successful zero-value transaction](https://arbiscan.io/tx/0x4ef7585df75bcc6fb1d28fc6641b545889adea15f28af896da7848faecc05710), block **531,629,016**. Exact 36-byte calldata and a successful block receipt verified. RPC-finalized when observed at finalized head **531,631,508** (not an independent Ethereum L1 settlement proof). | 434,083,404,000 wei |
-| Bitcoin mainnet via OpenTimestamps | [Calendar receipt](https://staccs-triple-node.static.hf.space/happ/receipts/checkpoint.bin.ots). Bitcoin inclusion was pending at publication; a calendar promise is not a Bitcoin confirmation. | No direct Bitcoin transaction reported here. |
+| Bitcoin mainnet via OpenTimestamps | [Completed timestamp](receipts/checkpoint-mainnet.bin.ots) for the [exact checkpoint](receipts/checkpoint-mainnet.bin), verified against two public Bitcoin block sources at [block **979,368**](https://mempool.space/block/00000000000000000000b4636d131bc352efc67a0c43d9661af47666a09b86fd). [Header and proof hashes](receipts/bitcoin-mainnet-inclusion.json). | Calendar anchor; no direct wallet spend. |
 
 [Current machine-readable anchor status](https://staccs-triple-node.static.hf.space/happ/receipts/mainnet-status.json).
 
