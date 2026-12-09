@@ -1,0 +1,11 @@
+{
+  "entries": 128,
+  "proof_siblings": 7,
+  "payload_bytes": 36,
+  "elapsed_ms": 309,
+  "deterministic_order": true,
+  "duplicate_rejected": true,
+  "wrong_epoch_rejected": true,
+  "altered_sibling_rejected": true,
+  "scope": "synthetic local test; no chain anchor"
+}

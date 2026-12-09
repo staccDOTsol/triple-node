@@ -1,0 +1,58 @@
+{
+  "version": "happ-regtest-demo/1",
+  "scope": "synthetic entries on isolated regtest; not a public timestamp or an app deployment",
+  "signature": "ML-DSA-65",
+  "payload_hex": "484150314bb76acbd2e9f9235fed8119c86e1c7fbb33f4a80db13366d5159ee420997c1d",
+  "entry_checks": [
+    {
+      "index": 0,
+      "original": "entry-0.txt",
+      "valid": true,
+      "tampering_rejected": true,
+      "wrong_checkpoint_rejected": true,
+      "bad_signature_rejected": true
+    },
+    {
+      "index": 1,
+      "original": "entry-1.txt",
+      "valid": true,
+      "tampering_rejected": true,
+      "wrong_checkpoint_rejected": true,
+      "bad_signature_rejected": true
+    },
+    {
+      "index": 2,
+      "original": "entry-2.txt",
+      "valid": true,
+      "tampering_rejected": true,
+      "wrong_checkpoint_rejected": true,
+      "bad_signature_rejected": true
+    }
+  ],
+  "anchors": [
+    {
+      "chain": "Bitcoin",
+      "network": "regtest",
+      "genesis": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+      "height": 102,
+      "block": "34cd5217bae113cb36cb99603d81f3668abf4b8260ad63d65004d2e9795bc2d1",
+      "txid": "bb9cc96707a330436bfd8b16b480cfe3dec1e8c4ed7d3cd61a145850faf5d651",
+      "tx_inclusion_proof": "0000002022eb81ad9948cce529746c1a8c2730d24a9cc7e99a147840fca38f2005ef9941d38d65a1060ae8e5bd4f564471251f6ee634b49bb85a0be6caef577e2dc94160fcdf186bffff7f2003000000020000000292069ffc0ffd66945ad99a15a548bccdd6f30ea8dc0227530dc121892fc5ca6d51d6f5fa5058141ad63c7dedc4e8c1dee3cf80b4168bfd6b4330a30767c99cbb0105",
+      "transaction": "020000000001011355c82c7dcd1ec684a1e4c775610c07b58d568e17402fc37a5ccba93d1e745b0000000000fdffffff020000000000000000266a24484150314bb76acbd2e9f9235fed8119c86e1c7fbb33f4a80db13366d5159ee420997c1dcce4052a010000002251203a6b9866837d94f6d517b96b9d68ac1b4a752e046ff9fcddc7154ad8c9adc98e0247304402201cb6f6cd69a1b7ad71c42b3882f9f5d4ae6d6cd5c9b804492246306065403a3c022059c21984677ec9e9f63aeadf1f66aaa4250452d983ebe1565c50135d5d0bd6d401210352946d78a33fc1d9e7110a2f5524dc70e41131721fd8b80d1f240e59d201140000000000",
+      "matches_payload": true
+    },
+    {
+      "chain": "Qwencoin",
+      "network": "regtest",
+      "genesis": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+      "height": 102,
+      "block": "5c9efd3b93b3bd7b20621875d69b8afeb5db0ad20dd297c211ea3d546bf12bdb",
+      "txid": "09d85b81c8211737d80c01986ef988a859e2517d31e058acd716135ebb00be45",
+      "tx_inclusion_proof": "00000020c5c41bd5c2344d26637382de36b70bf1b5991334e815c954b7d4be2de3258562573978b7cd1ccd1c6e086664399d9c8b5483913c96a301f57c1590b5446f2cbf10e0186bffff7f20010000000200000002fa4bc00be8bd2567422040607f572a754f6c02524aee783644b6107e9ea11f4e45be00bb5e1316d7ac58e0317d51e259a888f96e98010cd8371721c8815bd8090105",
+      "transaction": "02000000000101bb47d62fef84a735c13bca4e48919277fdf5cb4183c61ae3a6a6ebf05bdc30d70000000000fdffffff020000000000000000266a24484150314bb76acbd2e9f9235fed8119c86e1c7fbb33f4a80db13366d5159ee420997c1dcce4052a010000002251201b51bff8b42d391b8c81e8b9bc04f325f6fd41278dba75ea6cdcf10a1b0d818a0247304402204034f6d0879bada89e4b877e0c64283322c8c95b05ad895a4abd97b3c0728f8b0220303ad8b71778034c867878a8f254f7842aa1152ac98b9711d17c129441bda806012102b4f4821a64c302856800e1115f6396f5ff228e58369dbbf9e0059a787bcc1d4100000000",
+      "matches_payload": true
+    }
+  ],
+  "public_broadcast": false,
+  "opentimestamps_calendar_used": false
+}

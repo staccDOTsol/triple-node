@@ -1,0 +1,17 @@
+import {generateKeyPairSync} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {build,prove,signEntry,verifyEntry} from './happ.mjs';
+const {privateKey,publicKey}=generateKeyPairSync('ml-dsa-65');
+const n=128,app='demo.happ',epoch='epoch-scale';
+const entries=Array.from({length:n},(_,i)=>Buffer.from('synthetic-entry-'+i));
+const t0=performance.now();
+const signed=entries.map(e=>signEntry(e,app,epoch,privateKey));
+const b=build(signed,app,epoch,publicKey);
+assert.equal(b.payload,build(signed.slice().reverse(),app,epoch,publicKey).payload);
+const i=b.entries.findIndex(e=>e.nonce===signed[19].nonce), p=prove(b,i,publicKey);
+assert.equal(verifyEntry(p,entries[19],publicKey,b.payload).membership,'PASS');
+assert.equal(p.siblings.length,7);
+assert.throws(()=>build([signed[0],signed[0]],app,epoch,publicKey),/duplicate/);
+assert.throws(()=>verifyEntry({...p,epoch:'wrong-epoch'},entries[19],publicKey,b.payload),/signature/);
+assert.throws(()=>verifyEntry({...p,siblings:['00'.repeat(32),...p.siblings.slice(1)]},entries[19],publicKey,b.payload),/checkpoint/);
+console.log(JSON.stringify({entries:n,proof_siblings:p.siblings.length,payload_bytes:b.payload.length/2,elapsed_ms:Math.round(performance.now()-t0),deterministic_order:true,duplicate_rejected:true,wrong_epoch_rejected:true,altered_sibling_rejected:true,scope:'synthetic local test; no chain anchor'},null,2));

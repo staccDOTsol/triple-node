@@ -50,3 +50,4 @@ These are public RPC observations. They are not independent consensus verificati
 
 **The easy check: reproduce the digest. The important check: prove the data came from the chain. Triple Node keeps the two separate.**
 
+[**hApp receipt kit**](happ/HAPP.md): ML-DSA signed claims, Merkle membership, and identical 36-byte checkpoints on isolated Bitcoin and Qwencoin regtest nodes. [View the regtest evidence](happ/receipts/results.json).
