@@ -26,7 +26,7 @@ docker run --rm --init --network none --read-only --cap-drop ALL \
   triple-node:lab
 ```
 
-Default mode, also written `--regtest`, runs Bitcoin and Qwencoin regtest with fresh wallets and a HoloSol local validator on loopback inside the container. Regtest refuses to start unless it sees only the loopback interface; use Docker `--network none`. No production mounts, port mappings, or persistent Docker volumes are needed. The container runs as an unprivileged UID and prints the proof JSON to stdout. Test ledgers and keys disappear when the container exits.
+Default mode, also written `--regtest`, runs Bitcoin and Qwencoin regtest with fresh wallets and a HoloSol local validator on loopback inside the container. Regtest refuses to start if any non-loopback interface is active; use Docker `--network none`. No production mounts, port mappings, or persistent Docker volumes are needed. The container runs as an unprivileged UID and prints the proof JSON to stdout. Test ledgers and keys disappear when the container exits.
 
 ## Optional public-network observation
 

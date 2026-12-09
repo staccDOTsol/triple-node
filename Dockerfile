@@ -46,12 +46,16 @@ COPY --chmod=0555 <<'ENTRYPOINT_SH' /usr/local/bin/triple-node
 #!/bin/sh
 set -eu
 if [ "$#" -eq 0 ] || { [ "$#" -eq 1 ] && [ "$1" = "--regtest" ]; }; then
-    # Fail closed if Docker sets up any non-loopback interface.
-    for iface in /sys/class/net/*; do
-        [ "$iface" = /sys/class/net/lo ] || {
+    # Docker Desktop leaves built-in tunnel devices present but down
+    # even with --network none. Refuse an active non-loopback interface.
+    test -r /sys/class/net/lo/flags
+    for flagfile in /sys/class/net/*/flags; do
+        [ "$flagfile" = /sys/class/net/lo/flags ] && continue
+        read -r flags < "$flagfile"
+        if [ "$((flags & 1))" -ne 0 ]; then
             printf '%s\n' 'Regtest requires Docker --network none.' >&2
             exit 2
-        }
+        fi
     done
     umask 077
     dir="$(mktemp -d /tmp/triple-node.XXXXXXXX)"
