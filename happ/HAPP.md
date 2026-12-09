@@ -17,6 +17,18 @@ See [regtest results](receipts/results.json) for the mapping from proof index to
 
 To reproduce the chain test from the repository root, initialize the [Triple Node lab](../README.md) with audited Linux node binaries under the existing `bin/btc` and `bin/qwc` layout, then run: `python3 happ/happ_regtest.py --work /tmp/happ-fresh-run`. It refuses a pre-existing run directory, starts only fresh loopback regtest nodes, requires both nodes at height zero, generates test funds and shuts down those processes on exit. It never runs HoloSol or uses live wallets.
 
+## Mainnet checkpoint
+
+The same synthetic 36-byte HAP1 checkpoint was published separately from the block-102 regtest demo. The anchors record the commitment, not the underlying entries or the truth of their claims.
+
+| Network | Verified result | Fee |
+| --- | --- | --- |
+| Solana mainnet | [Finalized Memo v2 transaction](https://explorer.solana.com/tx/2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK), slot **479,272,200**. One memo, no transfer. | 5,000 lamports |
+| Qwencoin mainnet | [Transaction inclusion evidence](https://staccs-triple-node.static.hf.space/happ/receipts/qwencoin-mainnet-inclusion.json), block **17,728**. | 477 atoms |
+| Bitcoin mainnet via OpenTimestamps | [Calendar receipt](https://staccs-triple-node.static.hf.space/happ/receipts/checkpoint.bin.ots). Bitcoin inclusion was pending at publication; a calendar promise is not a Bitcoin confirmation. | No direct Bitcoin transaction reported here. |
+
+[Current machine-readable anchor status](https://staccs-triple-node.static.hf.space/happ/receipts/mainnet-status.json).
+
 ## Proposed hApp entry types
 
 - **AgentKeyBindingV1**: DNA/app identity, purpose and version, existing agent public key and PQ public key, algorithm identifier, activation sequence and nonce. Both keys sign the same framed statement. Check the Ed25519 key against the independently known Holochain agent, rather than a key supplied only by the claim. Checkpoint the binding first; define rotation/revocation and retain the key history. The included synthetic cross-signature demo rejects a substituted PQ key, wrong agent and wrong app/network context. It is not integrated with Lair.
