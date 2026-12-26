@@ -1,0 +1,56 @@
+{
+  "version": "happ-mainnet-status/1",
+  "scope": "Synthetic public demo only",
+  "payload_hex": "484150314bb76acbd2e9f9235fed8119c86e1c7fbb33f4a80db13366d5159ee420997c1d",
+  "solana": {
+    "status": "finalized",
+    "slot": 479272200,
+    "signature": "2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK",
+    "fee_lamports": 5000,
+    "kind": "memo-v2 only; exact signed message and no transfer independently read back through both official RPC hostnames",
+    "message_sha256": "dbc4b4bb75ad76aac1f9fd4a35b70fba0c630deb193c7e0fb060aa22674aaade",
+    "explorer": "https://explorer.solana.com/tx/2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK"
+  },
+  "qwencoin": {
+    "txid": "dc7b003ec5fe64048ae699e2dae6eb870a61e59a82e63b6b75617eb75c8466da",
+    "block": "0079ea3c7920cfeed01bad403654d53920f70f4936586bf84688747c91cfb6e2",
+    "fee_atoms": 477,
+    "proof": "qwencoin-mainnet-inclusion.json",
+    "confirmations_at_check": 2,
+    "height": 17728,
+    "status": "confirmed"
+  },
+  "bitcoin": {
+    "status": "OpenTimestamps mainnet block verified against two public block sources",
+    "proof": "checkpoint.bin.ots",
+    "proof_sha256": "9e4b6b4cca255fe6d978779ae36bf0f11370661828b5024e91e488bb09bb1bb9",
+    "direct_btc_transaction": true,
+    "block": 979368,
+    "block_hash": "00000000000000000000b4636d131bc352efc67a0c43d9661af47666a09b86fd",
+    "confirmations_at_verification": 7,
+    "evidence": "happ/receipts/bitcoin-mainnet-inclusion.json",
+    "direct": {
+      "txid": "78ecaf3c986809115a17c1bd3e440de80ff53bb72b317dc05beaa7f8ea2cb544",
+      "explorer": "https://mempool.space/tx/78ecaf3c986809115a17c1bd3e440de80ff53bb72b317dc05beaa7f8ea2cb544",
+      "exact_payload": true,
+      "fee_sats": 200,
+      "change_sats": 3700,
+      "status": "confirmed; Merkle inclusion verified against two public block sources",
+      "block": 979376,
+      "block_hash": "000000000000000000002575dccb149721ff7596dcdf77889353c74617047854",
+      "evidence": "happ/receipts/bitcoin-direct-mainnet-inclusion.json"
+    }
+  },
+  "arbitrum": {
+    "value_wei": 0,
+    "last_finalized_height": 531631508,
+    "status": "RPC-finalized; not an independent Ethereum L1 settlement proof",
+    "explorer": "https://arbiscan.io/tx/0x4ef7585df75bcc6fb1d28fc6641b545889adea15f28af896da7848faecc05710",
+    "exact_payload": true,
+    "fee_wei": 434083404000,
+    "block": 531629016,
+    "block_hash": "0xe71419bdb15a10dad5a8df39cffa4815d46df039a1bed6f4b9523609e5804520",
+    "txid": "0x4ef7585df75bcc6fb1d28fc6641b545889adea15f28af896da7848faecc05710",
+    "last_finalized_hash": "0x53a377cb665861847b334c09ed97aba24fddc9c1fdb4bbd7449f839bb5c72cf3"
+  }
+}

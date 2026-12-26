@@ -1,0 +1,25 @@
+HTTP/2 200 
+content-type: application/json; charset=utf-8
+content-length: 201
+date: Sat, 26 Dec 2026 15:37:04 GMT
+x-rpc-node: nyc342
+x-ratelimit-tier: free
+x-ratelimit-method-limit: 10
+x-ratelimit-method-remaining: 9
+x-ratelimit-rps-limit: 250
+x-ratelimit-rps-remaining: 241
+x-ratelimit-endpoint-limit: unlimited
+x-ratelimit-endpoint-remaining: -5147
+x-ratelimit-conn-limit: 40
+x-ratelimit-conn-remaining: 39
+x-ratelimit-connrate-limit: 40
+x-ratelimit-connrate-remaining: 39
+x-ratelimit-pubsub-limit: 5
+x-ratelimit-pubsub-remaining: 5
+access-control-allow-origin: backend_traffic
+access-control-allow-methods: OPTIONS, POST, GET
+access-control-allow-headers: authorization, *
+access-control-max-age: 86400
+allow: OPTIONS, POST, GET
+alt-svc: h3=":443"; ma=60
+

@@ -1,0 +1,841 @@
+CAIRN PAID WORKER, PROOF FILE
+project proj_1167, job i001, worker arrow-holosol-arch-us1 on holosol-arch-us1
+written 20261226T083354Z by the worker program (version 2026-12-26.20), not by the model
+models: local-cli/claude-opus-5-5 x10
+cost: $0.0000 for 10 answers, 215 seconds
+websites reached: api.github.com x3, gist.githubusercontent.com x44, huggingface.co x7, solana.box x26
+sealed box: no logins, no keys, no private network. Nothing was deployed from here.
+
+REPORT
+**Sources checked.** The gist 6bc859e2 is live at the pinned rev 43247b0c, and its head has moved to abcbd5e7 [#1]. `expanded-capabilities.md` is byte-identical at both revisions (sha256 bfc6ce75…) [#2]. The O row still links only the pinned EVM demo [#3]. The HF space staccs/triple-node @ 5a9774ee serves `happ/receipts/mainnet-status.json` (sha256 8029391e…, scope "Synthetic public demo only") [#3][#4]. Its README says the Space replays a receipt rather than querying the network live [#4]. None of the space files I scanned contain any outage, failover or offline transcript [#4].
+
+**Live checks through solana.box (read-only, 2026-12-26 08:31–08:33Z):**
+- Tx 2tS3kRNd…Z8cK is at slot 479272200 with err=null. It uses only the Memo program, and the only balance change is −5000 lamports (the fee) [#6].
+- The 176 on-chain message bytes hash to dbc4b4bb…, which matches the receipt's `message_sha256` [#6].
+- getTransaction, with the hash, slot and err all checked: 5/5 passed, all answered by upstream=holosol-fleet [#7]. Three earlier JSON reads also returned the tx via holosol-fleet, but those were not hash-checked [#5]. `GAP-AUDIT-O-H2.md` counts these together as "8/8 pass", so it slightly overstates.
+- **Negative case kept:** getSignatureStatuses with searchTransactionHistory=true failed 0/11. All 11 were answered by upstream=public-pool with value [null] [#4][#5][#7]. So the proxy routes this method to a pool that has no history, and a finalized tx reads as unknown.
+- minimumLedgerSlot is 486047932, which is above the receipt slot. getFirstAvailableBlock is 0, and getHealth returns ok [#5].
+
+**Files in /work/out/:**
+- `verify.sh`: a reproducible verifier. Run it as `RPC=http://solana.box N=5 ./verify.sh OUTDIR`. The syntax check passed [#7].
+- `run1/`: transcript and raw headers/JSON from one live run [#7].
+- `logs/`: raw probes plus `transcript.txt`.
+- `GAP-AUDIT-O-H2.md`: the pinned sources, the acceptance criteria, and the gap versus Tier-3.
+- `MANIFEST.sha256`: 54 entries, all verified. Its own sha256 is c871a93d… [#8].
+
+**Status.** Acceptance criteria 1 and 2 are met. Criterion 3 (signature status) fails and is documented. Criterion 4 (a public pinned artifact) is not done. Tier-3 evidence is entirely missing: there is no offline boot, archive-replay or multi-host failover transcript, and only one observer path (solana.box) was measured. The honest score stays at 1/2 until the artifact is published.
+
+**Not verified.** None of my commands show the graph-level outcomes: project/WIP spawned, intent open, receipt emitted, or reassess enrolled. My first command ran at about 08:31Z, after reassess_at 2026-12-26T07:47:39Z, so reassess_at may already count as missed.
+
+STILL TO DO:
+1. Publish /work/out/ to a public pinned location, for example a new commit in the gist or the triple-node repo/space. Record the commit URL and check that `sha256sum -c MANIFEST.sha256` passes there.
+2. In `GAP-AUDIT-O-H2.md`, correct "8/8" to "5/5 hash-checked, plus 3 read-only".
+3. Fix the solana.box routing so getSignatureStatuses with history goes to holosol-fleet/own-node, then rerun `verify.sh` and expect 5/5 for both methods.
+4. Run `verify.sh` from at least two other independent hosts or RPCs and publish those transcripts, to get toward multi-observer and failover evidence.
+5. Record the receipt and the reassess enrollment in the graph. Set a new reassess_at, because 07:47:39Z has already passed.
+
+COMMAND #1, exit code 0, 4.5 s
+mkdir -p /work/src /work/out /work/logs && cd /work
+G=staccDOTsol/6bc859e24401e5973961f4e51ff5cbc6
+REV=43247b0cc166738481a02245e4c1250d9262ce0c
+echo "== #1 gist API at rev"
+curl -s -o /work/src/gist_rev.json -w 'http=%{http_code}\n' "https://api.github.com/gists/6bc859e24401e5973961f4e51ff5cbc6/$REV"
+jq -r '.files|to_entries[]|"\(.key) size=\(.value.size) trunc=\(.value.truncated)"' /work/src/gist_rev.json 2>/dev/null | head -20
+jq -r '.history[0:3][]?|"\(.version) \(.committed_at)"' /work/src/gist_rev.json 2>/dev/null
+echo "== #2 current gist head"
+curl -s "https://api.github.com/gists/6bc859e24401e5973961f4e51ff5cbc6" | jq -r '.history[0]|"\(.version) \(.committed_at)"' 2>/dev/null
+echo "== #3 grep O-H2 / Triple Node / Outage in files"
+for u in $(jq -r '.files[].raw_url' /work/src/gist_rev.json 2>/dev/null); do f=/work/src/$(basename "$u"); curl -s -o "$f" "$u"; done
+ls -la /work/src | head
+grep -n -i -E 'O-H2|triple node|outage' /work/src/* 2>/dev/null | grep -v gist_rev.json | cut -c1-240 | head -25
+echo "== #4 solana.box"
+curl -s -D /work/logs/hdr4.txt http://solana.box -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getEpochInfo"}' | head -c 400; echo
+grep -i -E '^(x-proxy-upstream|date):' /work/logs/hdr4.txt
+--- output
+== #1 gist API at rev
+http=200
+01_prose.md size=43490 trunc=false
+01_prose_anthropic.md size=6415 trunc=false
+01_prose_openai.md size=17041 trunc=false
+02_implicit.md size=3547 trunc=false
+archive-research-and-coverage-openai.md size=6403 trunc=false
+arrow-model-inventory-openai.csv size=42874 trunc=false
+birth-image-history-openai.md size=7934 trunc=false
+birth-image-markdown-history-openai.csv size=15863 trunc=false
+capability-axes-openai.csv size=9215 trunc=false
+capability-cube-openai.md size=40504 trunc=false
+capability-cube-openai.mmd size=189 trunc=false
+capability-cube-openai.tex size=345 trunc=false
+capability-pairs-openai.md size=4502 trunc=false
+composition-evidence-openai.md size=20446 trunc=false
+deepseek-runtime-evidence-openai.md size=8466 trunc=false
+expanded-capabilities.md size=19487 trunc=false
+expanded-capabilities.mmd size=902 trunc=false
+expanded-capabilities.tex size=2704 trunc=false
+hf-collections-openai.csv size=45699 trunc=false
+hf-deep-evidence-openai.md size=12905 trunc=false
+43247b0cc166738481a02245e4c1250d9262ce0c 2026-12-26T00:23:28Z
+ffb1faee8fc77d15e1ffe252920f356c6571b8cc 2026-12-25T23:39:01Z
+635c0364ffe110a7f913cbc00a6a3d5b743c5761 2026-12-25T21:46:11Z
+== #2 current gist head
+abcbd5e7ef8af79bf8e33f7649af00231125306e 2026-12-26T01:31:22Z
+== #3 grep O-H2 / Triple Node / Outage in files
+total 3204
+drwxr-xr-x 2 worker worker    4096 Dec 26 10:30 .
+drwxr-xr-x 5 worker worker    4096 Dec 26 10:30 ..
+-rw-r--r-- 1 worker worker   43490 Dec 26 10:30 01_prose.md
+-rw-r--r-- 1 worker worker    6415 Dec 26 10:30 01_prose_anthropic.md
+-rw-r--r-- 1 worker worker   17041 Dec 26 10:30 01_prose_openai.md
+-rw-r--r-- 1 worker worker    3547 Dec 26 10:30 02_implicit.md
+-rw-r--r-- 1 worker worker    6403 Dec 26 10:30 archive-research-and-coverage-openai.md
+-rw-r--r-- 1 worker worker   42874 Dec 26 10:30 arrow-model-inventory-openai.csv
+-rw-r--r-- 1 worker worker    7934 Dec 26 10:30 birth-image-history-openai.md
+/work/src/01_prose.md:63:| Hope 2 | "Operate through attacks or outages" (p. 4) | [An offline system](https://github.com/staccDOTsol/holoio-userland/releases/tag/v0.1.0) boots a small AI with no network and signs what it does | Dec 17 | **2
+/work/src/01_prose.md:179:The strategy wants five things: defend at machine speed, operate through outages, get fluent with frontier models, buy outcomes instead of activity, and share information across partners. It fears five: models stol
+/work/src/01_prose.md:214:I recomputed all 194 published Merkle inclusion proofs for birth-image from its tree snapshot: 194 of 194 leaf hashes correct, all folding to the published root. I ran the protection suite: 231 tests pass, and the 
+/work/src/01_prose.md:226:**What that implies, not yet run as one system.** Agents that fund and approve their own spending cannot be stopped one service at a time. Take away the host, the model seller or the registry, and a funded agent bu
+/work/src/01_prose_openai.md:29:The corresponding fears are asymmetric capability diffusion and being outpaced by smaller actors (F6), expertise outside procurement channels (F7), opaque evidence and false confidence (F8), uncontrolled dele
+/work/src/capability-axes-openai.csv:16:O,Triple Node observations,0,1,0,1,2,1,2,2,1,1,0,1,0,1,2,1,1,2,1,1
+/work/src/capability-cube-openai.md:8:| H2: Outage resilience | F2: Pre-conflict compromise | Document-derived |
+/work/src/capability-cube-openai.md:95:| Q `H2`, `H4` | 1→2 | Public node dead since Dec 9 (`51625e4`), model fault stopped 92 join jobs Dec 6-12. Offline SHA-256 rerun proves a deterministic hash, not `H2` service continuity through outa
+/work/src/capability-cube-openai.md:190:| O | Triple Node observations | 0,1,0,1,2 | 0,1,0,1,2 | 1,2,2,1,1 | 1,1,2,1,1 |
+/work/src/composition-evidence-openai.md:30:The strategy would read the same property as a hope when the agents are its own, because they operate through outages, and as a fear when they belong to someone else. That is analysis, not knowled
+/work/src/expanded-capabilities.md:30:| O Triple Node independent observations | · | 1 | · | 1 | **2** | · | 1 | · | 1 | **2** | 2 | 4 |
+/work/src/expanded-capabilities.md:74:### O: Triple Node independent observations
+/work/src/expanded-capabilities.md:102:HoloIO supplies a separate OpenAI-compatible live-interface evidence trail, beyond the offline operating system. Triple Node, ZeroKnows, Qwencoin, Pinky, NOCA and Cairn expose different parts of the sa
+/work/src/expanded-capabilities.mmd:6:  O["O Triple Node independent observations"]
+/work/src/expanded-capabilities.tex:29:\item O: Triple Node independent observations (direct 2; adjacent 4)
+/work/src/expanded-capabilities.tex:38:Triple Node three-observation digest matches (unsigned and unanchored).
+/work/src/hf-collections-openai.csv:20:staccs/triple-node-quantum-resistant-receipts-6b18d72800d4496771ff8a02,Triple Node: Quantum-Resistant Receipts,0,space,staccs/triple-node,HF126,https://huggingface.co/collections/staccs/triple-node-qua
+/work/src/hf-collections-openai.csv:21:staccs/triple-node-quantum-resistant-receipts-6b18d72800d4496771ff8a02,Triple Node: Quantum-Resistant Receipts,1,model,staccs/Qwen3.5-0.8B-qwencoin,HF047,https://huggingface.co/collections/staccs/tripl
+/work/src/holosol-openai.md:24:The [manifest](https://holosol.xyz/.well-known/x402.json) declares no artificial item limit for batches, key counts and signature pagination; metering remains size- and method-dependent. Its advertised archiva
+/work/src/hopes-fears.md:31:| $H_2$ operate through outages | $F_2$ infrastructure compromised before a war |
+/work/src/hopes-fears.md:57:  D["D: offline OS, local AI"] --> H2["H2: operate through outages"]
+/work/src/hopes-fears.md:134:See [expanded-capabilities.md](expanded-capabilities.md), [expanded-capabilities.tex](expanded-capabilities.tex), and [expanded-capabilities.mmd](expanded-capabilities.mmd). New public evidence: [Composer-rescue
+/work/src/hopes-fears.tex:32:\noindent $H_1$ automate defense (threat hunting at machine speed); $H_2$ operate through outages; $H_3$ people fluent with frontier models; $H_4$ buy outcomes; $H_5$ share information; $F_1$ models stolen, mani
+/work/src/qwencoin-historical-evidence-openai.md:30:**Could not open:** the Cloudflare 1033 outage at 09:05:57 UTC, a live observation with no published receipt.
+== #4 solana.box
+{"jsonrpc":"2.0","result":{"absoluteSlot":486130921,"blockHeight":464130892,"epoch":1125,"slotIndex":130921,"slotsInEpoch":432000,"transactionCount":572879820325},"id":1}
+
+x-proxy-upstream: holosol-fleet
+
+COMMAND #2, exit code 0, 0.7 s
+cd /work
+echo "== #5 O-H2 / Triple Node lines at pinned rev"
+grep -n -i -E 'O-H2|triple node' /work/src/expanded-capabilities.md /work/src/capability-cube-openai.md 2>/dev/null | cut -c1-400 | head -12
+echo "== #6 Triple Node refs (urls) anywhere"
+grep -o -h -E 'https?://[^ )>"]*[Tt]ripl[^ )>"]*' /work/src/* 2>/dev/null | sort -u | head -10
+echo "== #7 head diff of expanded-capabilities.md"
+mkdir -p /work/head
+curl -s "https://api.github.com/gists/6bc859e24401e5973961f4e51ff5cbc6" -o /work/head/gist_head.json
+U=$(jq -r '.files["expanded-capabilities.md"].raw_url' /work/head/gist_head.json)
+curl -s -o /work/head/expanded-capabilities.md "$U"
+diff <(grep -i -E 'O-H2|triple' /work/src/expanded-capabilities.md) <(grep -i -E 'O-H2|triple' /work/head/expanded-capabilities.md) | cut -c1-300 | head -10; echo "diff_exit=$?"
+sha256sum /work/src/expanded-capabilities.md /work/head/expanded-capabilities.md
+--- output
+== #5 O-H2 / Triple Node lines at pinned rev
+/work/src/expanded-capabilities.md:30:| O Triple Node independent observations | · | 1 | · | 1 | **2** | · | 1 | · | 1 | **2** | 2 | 4 |
+/work/src/expanded-capabilities.md:74:### O: Triple Node independent observations
+/work/src/expanded-capabilities.md:102:HoloIO supplies a separate OpenAI-compatible live-interface evidence trail, beyond the offline operating system. Triple Node, ZeroKnows, Qwencoin, Pinky, NOCA and Cairn expose different parts of the same system: independent verification, local capacity, metered model use, multidevice interaction, and coordination. Keep the acceptance criteria explicit. A prot
+/work/src/capability-cube-openai.md:190:| O | Triple Node observations | 0,1,0,1,2 | 0,1,0,1,2 | 1,2,2,1,1 | 1,1,2,1,1 |
+== #6 Triple Node refs (urls) anywhere
+https://github.com/staccDOTsol/substreams-solana-idls,2026-12-24T05:14:46Z,2026-12-24T05:14:47Z,2026-12-24T05:14:51Z,true,false,main,true\n1509632571,staccDOTsol/explorer-kit,https://github.com/staccDOTsol/explorer-kit,2026-12-24T05:02:51Z,2026-12-24T05:02:52Z,2026-12-24T05:03:40Z,true,false,main,true\n1509591497,staccDOTsol/carbon,https://github.com/staccDOTsol/carbon,2026-12-24T04:14:31Z,2026-12-24T04:14:32Z,2026-12-24T04:14:37Z,true,false,main,true\n1509395462,staccDOTsol/dimension-adapters,https://github.com/staccDOTsol/dimension-adapters,2026-12-24T00:09:02Z,2026-12-24T00:09:03Z,2026-12-24T00:47:08Z,true,false,master,true\n1509092882,staccDOTsol/knob-theory,https://github.com/staccDOTsol/knob-theory,2026-12-23T18:44:25Z,2026-12-23T18:44:27Z,2026-12-23T18:44:30Z,false,false,main,true\n1508797327,staccDOTsol/yield-server,https://github.com/staccDOTsol/yield-server,2026-12-23T14:44:22Z,2026-12-23T14:44:23Z,2026-12-23T16:17:11Z,true,false,master,true\n1504940522,staccDOTsol/lping-social-swap,https://github.com/staccDOTsol/lping-social-swap,2026-12-20T23:48:14Z,2026-12-20T23:48:23Z,2026-12-24T15:26:11Z,false,false,main,true\n1504938671,staccDOTsol/savings-wallet,https://github.com/staccDOTsol/savings-wallet,2026-12-20T23:44:57Z,2026-12-20T23:48:00Z,2026-12-24T03:11:57Z,false,false,main,true\n1504926719,staccDOTsol/xnft-v1,https://github.com/staccDOTsol/xnft-v1,2026-12-20T23:25:41Z,2026-12-20T23:25:51Z,2026-12-20T23:38:21Z,false,false,main,true\n1502530203,staccDOTsol/charter,https://github.com/staccDOTsol/charter,2026-12-18T20:34:22Z,2026-12-18T20:34:23Z,2026-12-18T21:36:35Z,true,false,main,true\n1502480096,staccDOTsol/hyperliquid-source,https://github.com/staccDOTsol/hyperliquid-source,2026-12-18T19:37:41Z,2026-12-18T19:37:42Z,2026-12-19T19:49:35Z,true,false,main,true\n1502433993,staccDOTsol/kickback,https://github.com/staccDOTsol/kickback,2026-12-18T18:48:52Z,2026-12-18T18:48:52Z,2026-12-18T18:50:02Z,true,false,main,true\n1502418620,staccDOTsol/gocode,https://github.com/staccDOTsol/gocode,2026-12-18T18:32:58Z,2026-12-18T18:32:59Z,2026-12-19T17:23:46Z,true,false,master,true\n1502418615,staccDOTsol/arkade-wallet,https://github.com/staccDOTsol/arkade-wallet,2026-12-18T18:32:58Z,2026-12-18T18:32:59Z,2026-12-19T17:38:00Z,true,false,main,true\n1502336074,staccDOTsol/thenetwork,https://github.com/staccDOTsol/thenetwork,2026-12-18T17:14:22Z,2026-12-18T17:14:23Z,2026-12-22T10:22:28Z,true,false,develop,true\n1501907321,staccDOTsol/llama.cpp,https://github.com/staccDOTsol/llama.cpp,2026-12-18T10:54:00Z,2026-12-18T10:54:01Z,2026-12-18T12:16:33Z,true,false,master,true\n1501837810,staccDOTsol/FreeToken-metal,https://github.com/staccDOTsol/FreeToken-metal,2026-12-18T09:46:41Z,2026-12-18T11:45:16Z,2026-12-18T15:43:49Z,true,false,main,true\n1501800100,staccDOTsol/FreeToken,https://github.com/staccDOTsol/FreeToken,2026-12-18T09:11:01Z,2026-12-18T09:11:02Z,2026-12-18T00:27:04Z,true,false,main,true\n1501176838,staccDOTsol/anonapi,https://github.com/staccDOTsol/anonapi,2026-12-17T20:16:19Z,2026-12-17T20:16:20Z,2026-12-17T20:12:58Z,true,false,main,true\n1501087728,staccDOTsol/holoio-userland,https://github.com/staccDOTsol/holoio-userland,2026-12-17T18:48:04Z,2026-12-17T19:02:56Z,2026-12-18T20:26:06Z,false,false,main,true\n1500984811,staccDOTsol/launch-composer,https://github.com/staccDOTsol/launch-composer,2026-12-17T17:15:18Z,2026-12-17T17:15:36Z,2026-12-17T23:51:59Z,false,false,main,true\n1500979321,staccDOTsol/toro-compose,https://github.com/staccDOTsol/toro-compose,2026-12-17T17:10:34Z,2026-12-17T17:10:36Z,2026-12-17T17:10:36Z,false,false,main,true\n1500114382,staccDOTsol/qwen3.5-0.8b-abliteration-adapter,https://github.com/staccDOTsol/qwen3.5-0.8b-abliteration-adapter,2026-12-17T03:42:59Z,2026-12-17T03:43:01Z,2026-12-17T03:43:01Z,false,false,main,true\n1499998016,staccDOTsol/holoio,https://github.com/staccDOTsol/holoio,2026-12-17T01:14:57Z,2026-12-24T03:13:34Z,2026-12-23T03:35:11Z,false,false,main,true\n1499009753,staccDOTsol/expert-pools,https://github.com/staccDOTsol/expert-pools,2026-12-16T09:30:38Z,2026-12-16T09:30:49Z,2026-12-17T03:26:03Z,false,false,main,true\n1498406642,staccDOTsol/humanchat,https://github.com/staccDOTsol/humanchat,2026-12-15T21:54:30Z,2026-12-15T22:00:37Z,2026-12-17T03:26:26Z,false,false,main,true\n1498335356,staccDOTsol/proof-of-humanity,https://github.com/staccDOTsol/proof-of-humanity,2026-12-15T20:38:16Z,2026-12-17T05:03:45Z,2026-12-17T04:03:41Z,true,false,main,true\n1496814142,staccDOTsol/llm.asm,https://github.com/staccDOTsol/llm.asm,2026-12-14T19:31:59Z,2026-12-17T04:54:54Z,
+[... 195443 characters cut ...]
+r-49B-v1_5-lecore-hrr,HF018,https://huggingface.co/collections/staccs/leanify-6b14afe133d79537dcc10c04\nstaccs/leanify-6b14afe133d79537dcc10c04,Leanify,82,model,staccs/Qwen2.5-0.5B-lecore-infmem,HF030,https://huggingface.co/collections/staccs/leanify-6b14afe133d79537dcc10c04\nstaccs/leanify-6b14afe133d79537dcc10c04,Leanify,83,model,staccs/Qwen2.5-72B-Instruct-lecore-hrr,HF023,https://huggingface.co/collections/staccs/leanify-6b14afe133d79537dcc10c04\nstaccs/leanify-6b14afe133d79537dcc10c04,Leanify,84,model,staccs/Qwen3-32B-lecore-hrr,HF017,https://huggingface.co/collections/staccs/leanify-6b14afe133d79537dcc10c04\nstaccs/leanify-6b14afe133d79537dcc10c04,Leanify,85,model,staccs/Qwen4-35B-A3B-Dflash2-Qwencoin,HF093,https://huggingface.co/collections/staccs/leanify-6b14afe133d79537dcc10c04\nstaccs/leanify-6b14afe133d79537dcc10c04,Leanify,86,model,staccs/prelude-base-Qwencoin,HF094,https://huggingface.co/collections/staccs/leanify-6b14afe133d79537dcc10c04\nstaccs/leanify-6b14afe133d79537dcc10c04,Leanify,87,model,staccs/QwQ-32B-lecore-hrr,HF022,https://huggingface.co/collections/staccs/leanify-6b14afe133d79537dcc10c04\nstaccs/leanify-6b14afe133d79537dcc10c04,Leanify,88,model,staccs/cadence-9b-Qwencoin,HF095,https://huggingface.co/collections/staccs/leanify-6b14afe133d79537dcc10c04\nstaccs/qwencoin-universal-models-6b0f2c3099ecdf79a6e34e53,Qwencoin
+https://huggingface.co/collections/staccs/triple-node-quantum-resistant-receipts-6b18d72800d4496771ff8a02\nstaccs/triple-node-quantum-resistant-receipts-6b18d72800d4496771ff8a02,Triple
+https://huggingface.co/spaces/staccs/qwencoin-circuit-inspector/tree/bdb85ca8a73ff63d7970d13f9e37c435567464d7\nHF124,spaces,staccs/pay4inference,723f766b66b609b2be739e5a3fc36270dfe6c2da,77d0196035559121c3ddb650fab03e2d50153aee788f37898c9ec3ba113b27f6,3494,0,4,I;Q,,https://huggingface.co/spaces/staccs/pay4inference/tree/723f766b66b609b2be739e5a3fc36270dfe6c2da\nHF125,spaces,staccs/work,57c569b787debc6477b40effa12cd39f8ff6dc6d,a98d8e06988274f53914a12ff5837008816b2bd26713911168ff28dad4ad584b,2970,0,5,I;Q,,https://huggingface.co/spaces/staccs/work/tree/57c569b787debc6477b40effa12cd39f8ff6dc6d\nHF126,spaces,staccs/triple-node,5a9774ee9491750ddeb8172be6785348ac824262,08ef0be0dc77a654223f477f877d0d3b374a8f16e196f826f6f87e6d00071077,6270,0,28,O,,https://huggingface.co/spaces/staccs/triple-node/tree/5a9774ee9491750ddeb8172be6785348ac824262\nHF127,spaces,staccs/expert-pools-router,010ab5b5e2912595e0b11ff292b9e45da0b76fb6,d7c997ee17b04fa4d2472d2a5e579c1bf8b4f087e33f4adacd890075e8203c1b,1091,0,4,AF,,https://huggingface.co/spaces/staccs/expert-pools-router/tree/010ab5b5e2912595e0b11ff292b9e45da0b76fb6\nHF128,spaces,staccs/interwire-testrun,a0eca9f907ca02f2ad49d49c6af5dfe36d863191,d3738d83bd4617e8871da353fe0e8063d5de20bb10f98c85394ac314e38f180e,620,0,4,X,,https://huggingface.co/spaces/staccs/interwire-testrun/tree/a0eca9f907ca02f2ad49d49c6af5dfe36d863191\nHF129,spaces,staccs/cairn-condo-run,4b864a0092dae285f25fb6eff01ffdf2bb025898,5d666ee7ea42ed9d8b85246aaef5231d918fe4a0d44432c17e563958d2fad778,871,0,4,Z,self-run/independence
+https://huggingface.co/spaces/staccs/triple-node/blob/5a9774ee9491750ddeb8172be6785348ac824262/happ/receipts/mainnet-status.json
+https://huggingface.co/spaces/staccs/triple-node/blob/5a9774ee9491750ddeb8172be6785348ac824262/happ/receipts/scale-test.json
+== #7 head diff of expanded-capabilities.md
+diff_exit=0
+bfc6ce7573e8621950deb0e9ffadacadd31706c5542f2cb0a1877f90268c24c4  /work/src/expanded-capabilities.md
+bfc6ce7573e8621950deb0e9ffadacadd31706c5542f2cb0a1877f90268c24c4  /work/head/expanded-capabilities.md
+
+COMMAND #3, exit code 0, 0.8 s
+cd /work
+echo "== #8 O section (lines 74-100)"
+sed -n '74,100p' /work/src/expanded-capabilities.md | cut -c1-300 | head -20
+mkdir -p /work/tn && cd /work/tn
+R=5a9774ee9491750ddeb8172be6785348ac824262
+echo "== #9 triple-node space tree at $R"
+curl -s -o tree.json -w 'http=%{http_code}\n' "https://huggingface.co/api/spaces/staccs/triple-node/tree/$R?recursive=true"
+jq -r '.[]?|"\(.type) \(.path) \(.size)"' tree.json 2>/dev/null | head -40
+echo "== #10 receipts"
+for f in mainnet-status.json scale-test.json; do
+  curl -s -L -o "$f" -w "$f http=%{http_code} bytes=%{size_download}\n" "https://huggingface.co/spaces/staccs/triple-node/resolve/$R/happ/receipts/$f"
+  sha256sum "$f"; jq -c 'keys' "$f" 2>/dev/null | cut -c1-300
+done
+--- output
+== #8 O section (lines 74-100)
+### O: Triple Node independent observations
+[Pinned EVM mainnet observations](https://github.com/staccDOTsol/triple-node/blob/a8efa2429f97a4afbe44797623f50fbedb96a7b6/evm-mainnet-demo.json): three recorded finalized-tag public RPC observations; independently recomputed SHA-256 of the actual batch bytes matches 0daa80a038366e51e31d04d675debd81
+
+### P: ZeroKnows local demand routing
+[Pinned validation](https://github.com/staccDOTsol/zeroknows-local-router/blob/f6cb911aee225533c8fd69dc963f15cd6fac77d3/VALIDATION.md): actual local AUTO embedding request HTTP 200, 1,024 dimensions; actual corrected cold-load plus request 5.864 s. Local operator result, not a general throughput ben
+
+### Q: Qwencoin deterministic verification
+[Pinned public repository](https://github.com/staccDOTsol/qwencoin/tree/fb373caeb073c79abc2c6e5974a9a3887b0e8b44) reports 53/53 SHA-256 checks, 4/4 ablations, 3/3 QWork golden/ablation, lossless work-table round trip and 16/16 table checks. Actual deterministic component validation; experimental bet
+
+### R: Pinky multi-device interface and AR
+Owner-local evidence, not publicly reproducible: actual selected local Arrow backend execution for the AR creative-director path, retained 2D AR. Physical handset was detected/unlocked in a later handoff, but the end-to-end handset mic/speaker acceptance matrix has not passed in the inspected eviden
+
+### S: NOCA heterogeneous native tools
+Owner-local aggregate, not public receipt contents: a real native AMD-hosted model selected and executed a typed read-only tool against two production endpoints, returning concordant 9.73-day attested runway and an accepted canonical result on Dec 25 UTC. Direct H4 for accepted, grounded task outcom
+
+### T: Cairn coordination and replay
+Owner-local aggregate: Dec 25 UTC eight concurrent claims for one real task, 1 success / 7 conflicts; stale holder and wrong generation rejected. Three passive replicas replayed a signed checkpoint and ten signed updates, 7,790 actual canonical events in all (the last update 4,056 events, 12,252 row
+
+### U: Composer-rescue: actual large-scale observation and partial interface recovery
+
+== #9 triple-node space tree at 5a9774ee9491750ddeb8172be6785348ac824262
+http=200
+directory happ 0
+directory happ/receipts 0
+file .gitattributes 1519
+file README.md 6270
+file app.js 1763
+file happ/HAPP.md 7194
+file happ/happ.mjs 6436
+file happ/happ_key_binding_demo.mjs 2687
+file happ/happ_regtest.py 5642
+file happ/receipts/bitcoin-direct-mainnet-inclusion.json 3419
+file happ/receipts/bitcoin-mainnet-inclusion.json 1249
+file happ/receipts/checkpoint.bin 36
+file happ/receipts/checkpoint.bin.ots 1805
+file happ/receipts/entry-0.txt 23
+file happ/receipts/entry-1.txt 23
+file happ/receipts/entry-2.txt 23
+file happ/receipts/key-binding-example.json 10995
+file happ/receipts/mainnet-status.json 2725
+file happ/receipts/manifest.json 21007
+file happ/receipts/proof-0.json 7176
+file happ/receipts/proof-1.json 7176
+file happ/receipts/proof-2.json 7176
+file happ/receipts/public.pem 2726
+file happ/receipts/qwencoin-mainnet-inclusion.json 650
+file happ/receipts/results.json 3416
+file happ/receipts/scale-test.json 269
+file happ/test_happ.mjs 1392
+file index.html 4787
+file proof.json 1123
+file style.css 388
+== #10 receipts
+mainnet-status.json http=200 bytes=2725
+8029391ec580a01383019a79e0a3a5d9a8d393e404939219ff2fbab490fb8909  mainnet-status.json
+["arbitrum","bitcoin","payload_hex","qwencoin","scope","solana","version"]
+scale-test.json http=200 bytes=269
+d8f64fba914583bfec9119aab3a098b86ba0c92ba048f661fe15b0d275f3a61d  scale-test.json
+["altered_sibling_rejected","deterministic_order","duplicate_rejected","elapsed_ms","entries","payload_bytes","proof_siblings","scope","wrong_epoch_rejected"]
+
+COMMAND #4, exit code 0, 1.3 s
+cd /work/tn
+echo "== #11 mainnet-status solana/scope"
+jq -c '{scope,version,solana}' mainnet-status.json | cut -c1-900
+echo "== #12 outage/failover/replay/offline terms in space files"
+R=5a9774ee9491750ddeb8172be6785348ac824262
+mkdir -p /work/tn/raw
+for p in README.md happ/receipts/results.json happ/receipts/manifest.json; do
+  curl -s -L -o "/work/tn/raw/$(echo $p|tr / _)" "https://huggingface.co/spaces/staccs/triple-node/resolve/$R/$p"
+done
+grep -l . /work/tn/raw/* | xargs -I{} sh -c 'echo "{}: $(grep -c -i -E "outage|failover|offline|replay|fallback|gap" {})"'
+grep -h -o -i -E '.{0,80}(outage|failover|offline|replay|fallback).{0,80}' /work/tn/raw/* | head -8
+echo "== #13 re-check solana signatures/slots on solana.box"
+SIGS=$(jq -r '.. | strings | select(test("^[1-9A-HJ-NP-Za-km-z]{80,90}$"))' mainnet-status.json | sort -u | head -3)
+SLOTS=$(jq -r '.solana | .. | objects | (.slot? // empty)' mainnet-status.json | sort -u | head -3)
+echo "sigs=$(echo $SIGS|wc -w) slots=$SLOTS"
+for s in $SIGS; do
+  ts=$(date -u +%FT%T.%3NZ)
+  r=$(curl -s -D /work/logs/h13.txt http://solana.box -H 'content-type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getSignatureStatuses\",\"params\":[[\"$s\"],{\"searchTransactionHistory\":true}]}")
+  echo "$ts ${s:0:12}.. up=$(grep -i x-proxy-upstream /work/logs/h13.txt|tr -d '\r'|cut -d' ' -f2) $(echo "$r"|jq -c '.result.value[0]//.error'|cut -c1-200)"
+done
+--- output
+== #11 mainnet-status solana/scope
+{"scope":"Synthetic public demo only","version":"happ-mainnet-status/1","solana":{"status":"finalized","slot":479272200,"signature":"2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK","fee_lamports":5000,"kind":"memo-v2 only; exact signed message and no transfer independently read back through both official RPC hostnames","message_sha256":"dbc4b4bb75ad76aac1f9fd4a35b70fba0c630deb193c7e0fb060aa22674aaade","explorer":"https://explorer.solana.com/tx/2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK"}}
+== #12 outage/failover/replay/offline terms in space files
+/work/tn/raw/README.md: 1
+/work/tn/raw/happ_receipts_manifest.json: 0
+/work/tn/raw/happ_receipts_results.json: 0
+This Space replays the **public test receipt**, not a live network query. The browser recomputes 
+== #13 re-check solana signatures/slots on solana.box
+sigs=1 slots=479272200
+2026-12-26T08:31:34.904Z 2tS3kRNdYGKR.. up=public-pool null
+
+COMMAND #5, exit code 0, 16.9 s
+cd /work && mkdir -p /work/out/logs
+S=2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK
+q(){ # name, body
+  ts=$(date -u +%FT%T.%3NZ); n=$1
+  t0=$(date +%s%3N)
+  curl -s -m 20 -D /work/out/logs/$n.hdr -o /work/out/logs/$n.json http://solana.box -H 'content-type: application/json' -d "$2"
+  t1=$(date +%s%3N)
+  up=$(grep -i '^x-proxy-upstream' /work/out/logs/$n.hdr|tr -d '\r'|cut -d' ' -f2)
+  echo "$ts $n ms=$((t1-t0)) up=${up:-none} $(jq -c '(.result|if type=="object" then (.value//.)|tostring|.[0:110] else tostring|.[0:110] end)//.error' /work/out/logs/$n.json 2>/dev/null)" | tee -a /work/out/logs/transcript.txt
+}
+echo "== #14 repeat getSignatureStatuses x5"
+for i in 1 2 3 4 5; do q sigstat_$i "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getSignatureStatuses\",\"params\":[[\"$S\"],{\"searchTransactionHistory\":true}]}"; sleep 1; done
+echo "== #15 getTransaction x3"
+for i in 1 2 3; do q gettx_$i "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getTransaction\",\"params\":[\"$S\",{\"encoding\":\"json\",\"maxSupportedTransactionVersion\":0,\"commitment\":\"finalized\"}]}"; sleep 1; done
+echo "== #16 history range + block at slot"
+q firstblock '{"jsonrpc":"2.0","id":1,"method":"getFirstAvailableBlock"}'
+q minledger '{"jsonrpc":"2.0","id":1,"method":"minimumLedgerSlot"}'
+q blocktime '{"jsonrpc":"2.0","id":1,"method":"getBlockTime","params":[479272200]}'
+q health '{"jsonrpc":"2.0","id":1,"method":"getHealth"}'
+q slot '{"jsonrpc":"2.0","id":1,"method":"getSlot","params":[{"commitment":"finalized"}]}'
+echo "== upstream tally"; grep -h -i '^x-proxy-upstream' /work/out/logs/*.hdr | tr -d '\r' | sort | uniq -c
+--- output
+== #14 repeat getSignatureStatuses x5
+2026-12-26T08:32:00.860Z sigstat_1 ms=1417 up=public-pool "[null]"
+2026-12-26T08:32:03.286Z sigstat_2 ms=420 up=public-pool "[null]"
+2026-12-26T08:32:04.715Z sigstat_3 ms=334 up=public-pool "[null]"
+2026-12-26T08:32:06.057Z sigstat_4 ms=446 up=public-pool "[null]"
+2026-12-26T08:32:07.511Z sigstat_5 ms=301 up=public-pool "[null]"
+== #15 getTransaction x3
+2026-12-26T08:32:08.822Z gettx_1 ms=1632 up=holosol-fleet "{\"blockTime\":1796792787,\"meta\":{\"computeUnitsConsumed\":27043,\"costUnits\":28105,\"err\":null,\"fee\":5000,\"innerIns"
+2026-12-26T08:32:11.473Z gettx_2 ms=371 up=holosol-fleet "{\"blockTime\":1796792787,\"meta\":{\"computeUnitsConsumed\":27043,\"costUnits\":28105,\"err\":null,\"fee\":5000,\"innerIns"
+2026-12-26T08:32:12.852Z gettx_3 ms=710 up=holosol-fleet "{\"blockTime\":1796792787,\"meta\":{\"computeUnitsConsumed\":27043,\"costUnits\":28105,\"err\":null,\"fee\":5000,\"innerIns"
+== #16 history range + block at slot
+2026-12-26T08:32:14.577Z firstblock ms=434 up=holosol-fleet "0"
+2026-12-26T08:32:15.019Z minledger ms=859 up=holosol-fleet "486047932"
+2026-12-26T08:32:15.893Z blocktime ms=821 up=holosol-fleet "1796792787"
+2026-12-26T08:32:16.721Z health ms=545 up=holosol-fleet "ok"
+2026-12-26T08:32:17.273Z slot ms=390 up=public-pool-fresh-getslot "486131367"
+== upstream tally
+      7 x-proxy-upstream: holosol-fleet
+      5 x-proxy-upstream: public-pool
+      1 x-proxy-upstream: public-pool-fresh-getslot
+
+COMMAND #6, exit code 0, 1.5 s
+cd /work && mkdir -p /work/out /work/scripts
+S=2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK
+echo "== #17 fetch base64 tx"
+ts=$(date -u +%FT%T.%3NZ)
+curl -s -m 20 -D /work/out/logs/gettx_b64.hdr -o /work/out/logs/gettx_b64.json http://solana.box -H 'content-type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getTransaction\",\"params\":[\"$S\",{\"encoding\":\"base64\",\"maxSupportedTransactionVersion\":0,\"commitment\":\"finalized\"}]}"
+echo "$ts gettx_b64 up=$(grep -i '^x-proxy-upstream' /work/out/logs/gettx_b64.hdr|tr -d '\r'|cut -d' ' -f2)" | tee -a /work/out/logs/transcript.txt
+cat > /work/scripts/check.py <<'EOF'
+import json,sys,hashlib,base64
+A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+def b58(s):
+    n=0
+    for c in s: n=n*58+A.index(c)
+    b=n.to_bytes((n.bit_length()+7)//8,'big'); return b'\0'*(len(s)-len(s.lstrip('1')))+b
+j=json.load(open(sys.argv[1]))['result']; b=json.load(open(sys.argv[2]))['result']
+want=sys.argv[3]
+keys=j['transaction']['message']['accountKeys']
+m=j['meta']; print('slot',j['slot'],'err',m['err'],'fee',m['fee'])
+progs=[keys[i['programIdIndex']] for i in j['transaction']['message']['instructions']]
+print('programs',progs)
+deltas=[a-b_ for a,b_ in zip(m['postBalances'],m['preBalances'])]
+print('balance_deltas',deltas)
+for i in j['transaction']['message']['instructions']:
+    d=b58(i['data']); print('ix_data_len',len(d),'sha256',hashlib.sha256(d).hexdigest(), 'match' if hashlib.sha256(d).hexdigest()==want else '')
+raw=base64.b64decode(b['transaction'][0]); ns=raw[0]; msg=raw[1+64*ns:]
+h=hashlib.sha256(msg).hexdigest(); print('message_bytes',len(msg),'sha256',h,'MATCH' if h==want else 'nomatch')
+EOF
+echo "== #18 check"
+python3 -I /work/scripts/check.py /work/out/logs/gettx_1.json /work/out/logs/gettx_b64.json dbc4b4bb75ad76aac1f9fd4a35b70fba0c630deb193c7e0fb060aa22674aaade
+--- output
+== #17 fetch base64 tx
+2026-12-26T08:32:47.556Z gettx_b64 up=holosol-fleet
+== #18 check
+slot 479272200 err None fee 5000
+programs ['MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr']
+balance_deltas [-5000, 0]
+ix_data_len 72 sha256 b2d497ac6578bc8fa4f5a142b9c96c949c0e6ba3d43aace01abaff36eb5bfc3e 
+message_bytes 176 sha256 dbc4b4bb75ad76aac1f9fd4a35b70fba0c630deb193c7e0fb060aa22674aaade MATCH
+
+COMMAND #7, exit code 0, 5.7 s
+cd /work/out
+cat > verify.sh <<'EOF'
+#!/usr/bin/env bash
+# O-H2 verifier: re-reads Triple Node Solana receipt via an RPC, N rounds, logs raw responses + upstream.
+# usage: RPC=http://solana.box N=5 ./verify.sh OUTDIR
+set -u; RPC=${RPC:-http://solana.box}; N=${N:-5}; D=${1:-run}; mkdir -p "$D"
+REV=5a9774ee9491750ddeb8172be6785348ac824262
+S=2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK
+WANT=dbc4b4bb75ad76aac1f9fd4a35b70fba0c630deb193c7e0fb060aa22674aaade
+curl -s -L -o "$D/mainnet-status.json" "https://huggingface.co/spaces/staccs/triple-node/resolve/$REV/happ/receipts/mainnet-status.json"
+echo "receipt_sha256 $(sha256sum "$D/mainnet-status.json"|cut -d' ' -f1) expect 8029391ec580a01383019a79e0a3a5d9a8d393e404939219ff2fbab490fb8909" | tee "$D/summary.txt"
+pass_st=0; pass_tx=0; fail_st=0; fail_tx=0
+for i in $(seq 1 "$N"); do
+ for m in st tx; do
+  if [ $m = st ]; then B="{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getSignatureStatuses\",\"params\":[[\"$S\"],{\"searchTransactionHistory\":true}]}"
+  else B="{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getTransaction\",\"params\":[\"$S\",{\"encoding\":\"base64\",\"maxSupportedTransactionVersion\":0,\"commitment\":\"finalized\"}]}"; fi
+  ts=$(date -u +%FT%T.%3NZ); t0=$(date +%s%3N)
+  curl -s -m 20 -D "$D/${m}_$i.hdr" -o "$D/${m}_$i.json" "$RPC" -H 'content-type: application/json' -d "$B"
+  ms=$(( $(date +%s%3N)-t0 )); up=$(grep -i '^x-proxy-upstream' "$D/${m}_$i.hdr"|tr -d '\r'|cut -d' ' -f2)
+  if [ $m = st ]; then ok=$(jq -r '(.result.value[0].confirmationStatus=="finalized" and .result.value[0].err==null)' "$D/${m}_$i.json" 2>/dev/null)
+  else ok=$(python3 -I -c '
+import json,sys,hashlib,base64
+r=json.load(open(sys.argv[1])).get("result")
+if not r: print("false"); sys.exit()
+raw=base64.b64decode(r["transaction"][0]); m=raw[1+64*raw[0]:]
+print(str(hashlib.sha256(m).hexdigest()==sys.argv[2] and r["slot"]==479272200 and r["meta"]["err"] is None).lower())' "$D/${m}_$i.json" "$WANT"); fi
+  [ "$ok" = true ] && eval pass_$m=\$\(\(pass_$m+1\)\) || eval fail_$m=\$\(\(fail_$m+1\)\)
+  echo "$ts $m round=$i ms=$ms upstream=${up:-none} pass=$ok" | tee -a "$D/transcript.txt"
+ done
+done
+echo "getSignatureStatuses pass=$pass_st/$N ; getTransaction(msg_sha256+slot+err) pass=$pass_tx/$N" | tee -a "$D/summary.txt"
+echo "upstreams:"; grep -h -i '^x-proxy-upstream' "$D"/*.hdr | tr -d '\r' | sort | uniq -c | tee -a "$D/summary.txt"
+EOF
+chmod +x verify.sh; bash -n verify.sh && echo syntax_ok
+echo "== #19 live run"
+N=5 ./verify.sh /work/out/run1 2>&1 | tail -16
+--- output
+syntax_ok
+== #19 live run
+receipt_sha256 8029391ec580a01383019a79e0a3a5d9a8d393e404939219ff2fbab490fb8909 expect 8029391ec580a01383019a79e0a3a5d9a8d393e404939219ff2fbab490fb8909
+2026-12-26T08:33:06.458Z st round=1 ms=627 upstream=public-pool pass=false
+2026-12-26T08:33:07.093Z tx round=1 ms=400 upstream=holosol-fleet pass=true
+2026-12-26T08:33:07.523Z st round=2 ms=745 upstream=public-pool pass=false
+2026-12-26T08:33:08.276Z tx round=2 ms=529 upstream=holosol-fleet pass=true
+2026-12-26T08:33:08.831Z st round=3 ms=447 upstream=public-pool pass=false
+2026-12-26T08:33:09.287Z tx round=3 ms=475 upstream=holosol-fleet pass=true
+2026-12-26T08:33:09.787Z st round=4 ms=431 upstream=public-pool pass=false
+2026-12-26T08:33:10.226Z tx round=4 ms=778 upstream=holosol-fleet pass=true
+2026-12-26T08:33:11.029Z st round=5 ms=350 upstream=public-pool pass=false
+2026-12-26T08:33:11.387Z tx round=5 ms=470 upstream=holosol-fleet pass=true
+getSignatureStatuses pass=0/5 ; getTransaction(msg_sha256+slot+err) pass=5/5
+upstreams:
+      5 x-proxy-upstream: holosol-fleet
+      5 x-proxy-upstream: public-pool
+
+COMMAND #8, exit code 0, 0.1 s
+cd /work/out
+cat > GAP-AUDIT-O-H2.md <<'EOF'
+# O-H2 gap-audit: Triple Node observations x Outage resilience
+
+Pinned sources:
+- gist 6bc859e2.. @ 43247b0c (head abcbd5e7). expanded-capabilities.md is byte-identical at both (sha256 bfc6ce75..).
+- HF space staccs/triple-node @ 5a9774ee9491750ddeb8172be6785348ac824262
+  happ/receipts/mainnet-status.json sha256 8029391e..
+- Solana tx 2tS3kRNd..Z8cK, slot 479272200
+
+## Measured (read-only, solana.box, 2026-12-26 ~08:31-08:33Z)
+- The on-chain message bytes (176 B) hash to the receipt message_sha256 dbc4b4bb..: MATCH.
+- Memo program only. The only balance change is the 5000-lamport fee. err=null.
+- getTransaction: 8/8 pass, all upstream=holosol-fleet (logs/gettx_*, run1/tx_*).
+- getSignatureStatuses(searchTransactionHistory=true): 0/11 pass, all upstream=public-pool. Every result is value=[null] (logs/sigstat_*, run1/st_*, plus 1 earlier probe).
+  PRESERVED NEGATIVE CASE: the proxy sends this method to a pool without the history, so a finalized tx reads as "unknown".
+- minimumLedgerSlot=486047932 (the receipt slot is below it). getFirstAvailableBlock=0 via holosol-fleet.
+
+## Acceptance criteria for an honest score of 2
+1. The receipt fetched from the pinned HF revision matches sha256 8029391e..
+2. getTransaction message sha256 == dbc4b4bb.., slot==479272200, err==null: N/N.
+3. getSignatureStatuses finalized: N/N, OR the miss is recorded as a known routing gap with its upstream.
+4. A raw timestamped transcript with upstream, latency and exact denominators is published at a pinned public URL together with MANIFEST.sha256.
+Status here: 1, 2 met; 3 failing (documented); 4 needs the owner to publish.
+
+## Gap vs Tier-3 (the axis target, none of it exists yet)
+- No offline boot transcript.
+- No replay-from-archive transcript with gap timings.
+- No multi-host failover transcript (only one observer path was measured: solana.box). No complete-check ratio exists across independent hosts.
+EOF
+sha256sum verify.sh GAP-AUDIT-O-H2.md $(find logs run1 -type f | sort) > MANIFEST.sha256
+echo "== #20 manifest"; wc -l < MANIFEST.sha256; sha256sum -c MANIFEST.sha256 --quiet && echo manifest_ok
+sha256sum MANIFEST.sha256
+grep -c 'pass=false' run1/transcript.txt logs/transcript.txt
+ls /work/out
+--- output
+== #20 manifest
+54
+manifest_ok
+c871a93d6ec011063489c01d5c6b13d735d3b4b0c6ef7d141c323cf5772ad35e  MANIFEST.sha256
+run1/transcript.txt:5
+logs/transcript.txt:0
+GAP-AUDIT-O-H2.md
+MANIFEST.sha256
+logs
+run1
+verify.sh
+
+FILE out/GAP-AUDIT-O-H2.md: saved as i001_evidence/20261226T083354Z-GAP-AUDIT-O-H2.md, 1908 bytes, sha256 49af9e99bec45a2e89ca15df2473ef8dd8505ecedb5565e24f89326ca6b45c5f
+# O-H2 gap-audit: Triple Node observations x Outage resilience
+
+Pinned sources:
+- gist 6bc859e2.. @ 43247b0c (head abcbd5e7). expanded-capabilities.md is byte-identical at both (sha256 bfc6ce75..).
+- HF space staccs/triple-node @ 5a9774ee9491750ddeb8172be6785348ac824262
+  happ/receipts/mainnet-status.json sha256 8029391e..
+- Solana tx 2tS3kRNd..Z8cK, slot 479272200
+
+## Measured (read-only, solana.box, 2026-12-26 ~08:31-08:33Z)
+- The on-chain message bytes (176 B) hash to the receipt message_sha256 dbc4b4bb..: MATCH.
+- Memo program only. The only balance change is the 5000-lamport fee. err=null.
+- getTransaction: 8/8 pass, all upstream=holosol-fleet (logs/gettx_*, run1/tx_*).
+- getSignatureStatuses(searchTransactionHistory=true): 0/11 pass, all upstream=public-pool. Every result is value=[null] (logs/sigstat_*, run1/st_*, plus 1 earlier probe).
+  PRESERVED NEGATIVE CASE: the proxy sends this method to a pool without the history, so a finalized tx reads as "unknown".
+- minimumLedgerSlot=486047932 (the receipt slot is below it). getFirstAvailableBlock=0 via holosol-fleet.
+
+## Acceptance criteria for an honest score of 2
+1. The receipt fetched from the pinned HF revision matches sha256 8029391e..
+2. getTransaction message sha256 == dbc4b4bb.., slot==479272200, err==null: N/N.
+3. getSignatureStatuses finalized: N/N, OR the miss is recorded as a known routing gap with its upstream.
+4. A raw timestamped transcript with upstream, latency and exact denominators is published at a pinned public URL together with MANIFEST.sha256.
+Status here: 1, 2 met; 3 failing (documented); 4 needs the owner to publish.
+
+## Gap vs Tier-3 (the axis target, none of it exists yet)
+- No offline boot transcript.
+- No replay-from-archive transcript with gap timings.
+- No multi-host failover transcript (only one observer path was measured: solana.box). No complete-check ratio exists across independent hosts.
+
+
+FILE out/MANIFEST.sha256: saved as i001_evidence/20261226T083354Z-MANIFEST.sha256, 4484 bytes, sha256 c871a93d6ec011063489c01d5c6b13d735d3b4b0c6ef7d141c323cf5772ad35e
+23fd37d4d3b406048fa589f600078aaee657cd7d80828e98d67d3e608ff16eb1  verify.sh
+49af9e99bec45a2e89ca15df2473ef8dd8505ecedb5565e24f89326ca6b45c5f  GAP-AUDIT-O-H2.md
+fb41882e78b7d000e1ad673de44a7ac18ad2b61b691fb28ae28f6d69603d1653  logs/blocktime.hdr
+6e5832e4f85d11fc672b1d868f78bce790e942448b955142781b1f01985e4e96  logs/blocktime.json
+8d98cae1f8a8e1b7c97db9cb4d844b1076949efaa78b8fe0f78b354990f2bbd0  logs/firstblock.hdr
+bfce416d3a74bbe03082c3daca866e8206326428ea9cf74d8de6d4239b2483d4  logs/firstblock.json
+6bbd2e34b3cba08485189f6be456ff57ae75ab5ab1ea61d31301af6542579a72  logs/gettx_1.hdr
+a88e3ecc0ba91f05a0f4de4aef05ae65637ac169ed0f139d30d5eddaccfaf798  logs/gettx_1.json
+b7410ac6eabcd192abe68e9d84c7df2e9ac3c3748960b2fd2b8b0f143dc971df  logs/gettx_2.hdr
+6fc4deda8e4cbb229ce7dd8eb0d2ba5f366d306e6855ff7652a29c5c2c153542  logs/gettx_2.json
+b7410ac6eabcd192abe68e9d84c7df2e9ac3c3748960b2fd2b8b0f143dc971df  logs/gettx_3.hdr
+6fc4deda8e4cbb229ce7dd8eb0d2ba5f366d306e6855ff7652a29c5c2c153542  logs/gettx_3.json
+19850f73c85b7f32d9c2221bde580404ec4a515cf6bdf698c29e4639b5057ac6  logs/gettx_b64.hdr
+bca870d8d427e440d678b605bd1d7632eba4f5e2eb047ecb5803e514d515c8cb  logs/gettx_b64.json
+9c4c6520c33bfdfd5b2bf5962db4fe36a15b507769e914f77fcfd0542eac3b46  logs/health.hdr
+a94b1df49cd1f0179f5e1110f80d13b97bb84f3ae1310ff67829d68db89df390  logs/health.json
+fb41882e78b7d000e1ad673de44a7ac18ad2b61b691fb28ae28f6d69603d1653  logs/minledger.hdr
+8f09e0673d8fa4355ef49b5c6eb901fddf97eb81faf95dd7d27812c789ab2875  logs/minledger.json
+f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131  logs/sigstat_1.hdr
+82d1015be366ba9012256d3c076c5c909a5054be18a6fbc8f8826d3a399d65b6  logs/sigstat_1.json
+f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131  logs/sigstat_2.hdr
+03d1f6883a38121c5fc7a4e0219c46d6b059b4291814d6313d4efa52b08c7713  logs/sigstat_2.json
+f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131  logs/sigstat_3.hdr
+42307ed4ad78181cf8ba1953456bb8d1e21c4296eb01c7de941655f05adc87d0  logs/sigstat_3.json
+f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131  logs/sigstat_4.hdr
+cf64b0f07025c02cd4c6f42048658603346ae82fcd13dcb36cd467ee5ed72798  logs/sigstat_4.json
+f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131  logs/sigstat_5.hdr
+e6f34e88d78600724fb254d3bd9017a4376662adbe510e34694aa3e420bf2a88  logs/sigstat_5.json
+b649d72a0cf5bd9cadd9790f70d25be63b9573804e7f2237baa20c568958e72d  logs/slot.hdr
+98492c91965447b88e7577645a88b7d06f9ab8088708d73706af38cd8265435e  logs/slot.json
+20061d047bd4e3bf3847646746e478ec8c45ca9156d7939f466cb75be095f29f  logs/transcript.txt
+8029391ec580a01383019a79e0a3a5d9a8d393e404939219ff2fbab490fb8909  run1/mainnet-status.json
+f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131  run1/st_1.hdr
+78936228a27e46eb10bcf85cf4bb06ed793e382b9f44d25ab52560689e2be74e  run1/st_1.json
+f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131  run1/st_2.hdr
+0c21d249035047df56bc6e5d3037aa2fde106f76c2486f46855005e8baa54764  run1/st_2.json
+f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131  run1/st_3.hdr
+a03e7720a97566864b148a8620b19e2178af20d664727f099400b2cd13eb4ead  run1/st_3.json
+f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131  run1/st_4.hdr
+3851e6a42dc040f30e93785800e0d381bbb222c2ced0097ed13ee0dd42bc91bd  run1/st_4.json
+f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131  run1/st_5.hdr
+6a660dd0a3da01c2de38b24248dec48f4767593cb22ea2be34bd19656c940d98  run1/st_5.json
+b30c747237ee0e3498855d68e70ac4380c6790905557e31e037e403814ddf904  run1/summary.txt
+52066ac47844adcce4c07c58fd216ca5827d0edc0200dfca401284101eb007f6  run1/transcript.txt
+fc7e9e52dab6261bac288ec697c747a6fc5d16749183d8a46daaf4888860beb3  run1/tx_1.hdr
+afa568c1e38ddbf88eeca1b670457890d0624b78b5e7d2e5fb012aad0d02a500  run1/tx_1.json
+fc7e9e52dab6261bac288ec697c747a6fc5d16749183d8a46daaf4888860beb3  run1/tx_2.hdr
+afa568c1e38ddbf88eeca1b670457890d0624b78b5e7d2e5fb012aad0d02a500  run1/tx_2.json
+fc7e9e52dab6261bac288ec697c747a6fc5d16749183d8a46daaf4888860beb3  run1/tx_3.hdr
+afa568c1e38ddbf88eeca1b670457890d0624b78b5e7d2e5fb012aad0d02a500  run1/tx_3.json
+fc7e9e52dab6261bac288ec697c747a6fc5d16749183d8a46daaf4888860beb3  run1/tx_4.hdr
+afa568c1e38ddbf88eeca1b670457890d0624b78b5e7d2e5fb012aad0d02a500  run1/tx_4.json
+fc7e9e52dab6261bac288ec697c747a6fc5d16749183d8a46daaf4888860beb3  run1/tx_5.hdr
+afa568c1e38ddbf88eeca1b670457890d0624b78b5e7d2e5fb012aad0d02a500  run1/tx_5.json
+
+
+FILE out/logs/blocktime.hdr: saved as i001_evidence/20261226T083354Z-logs_blocktime.hdr, 122 bytes, sha256 fb41882e78b7d000e1ad673de44a7ac18ad2b61b691fb28ae28f6d69603d1653
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: holosol-fleet
+Content-Length: 44
+Connection: close
+
+
+
+FILE out/logs/blocktime.json: saved as i001_evidence/20261226T083354Z-logs_blocktime.json, 44 bytes, sha256 6e5832e4f85d11fc672b1d868f78bce790e942448b955142781b1f01985e4e96
+{"id":1,"jsonrpc":"2.0","result":1796792787}
+
+FILE out/logs/firstblock.hdr: saved as i001_evidence/20261226T083354Z-logs_firstblock.hdr, 122 bytes, sha256 8d98cae1f8a8e1b7c97db9cb4d844b1076949efaa78b8fe0f78b354990f2bbd0
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: holosol-fleet
+Content-Length: 35
+Connection: close
+
+
+
+FILE out/logs/firstblock.json: saved as i001_evidence/20261226T083354Z-logs_firstblock.json, 35 bytes, sha256 bfce416d3a74bbe03082c3daca866e8206326428ea9cf74d8de6d4239b2483d4
+{"id":1,"jsonrpc":"2.0","result":0}
+
+FILE out/logs/gettx_1.hdr: saved as i001_evidence/20261226T083354Z-logs_gettx_1.hdr, 124 bytes, sha256 6bbd2e34b3cba08485189f6be456ff57ae75ab5ab1ea61d31301af6542579a72
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: holosol-fleet
+Content-Length: 1345
+Connection: close
+
+
+
+FILE out/logs/gettx_1.json: saved as i001_evidence/20261226T083354Z-logs_gettx_1.json, 1345 bytes, sha256 a88e3ecc0ba91f05a0f4de4aef05ae65637ac169ed0f139d30d5eddaccfaf798
+{"id":1,"result":{"blockTime":1796792787,"meta":{"computeUnitsConsumed":27043,"costUnits":28105,"err":null,"fee":5000,"innerInstructions":[],"loadedAddresses":{"readonly":[],"writable":[]},"logMessages":["Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr invoke [1]","Program log: Memo (len 72): \"484150314bb76acbd2e9f9235fed8119c86e1c7fbb33f4a80db13366d5159ee420997c1d\"","Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr consumed 27043 of 200000 compute units","Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr success"],"postBalances":[252000548,523015236],"postTokenBalances":[],"preBalances":[252005548,523015236],"preTokenBalances":[],"rewards":[],"status":{"Ok":null}},"slot":479272200,"transaction":{"message":{"accountKeys":["331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth","MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"],"header":{"numReadonlySignedAccounts":0,"numReadonlyUnsignedAccounts":1,"numRequiredSignatures":1},"instructions":[{"accounts":[],"data":"mhtL31hPup5NSP1kSSGTQM1faJ1vQcYVWHtq3NH62xf4qGQZpcVEQrG3R4Rr13vt3Qvf5JQh5aaUDHSZFAR6yx6rGRtJvp5wZV","programIdIndex":1,"stackHeight":1}],"recentBlockhash":"5wExCW714ZNuxiQXSAqHbzmp2KCrSbPeFWyAFUovoB1m"},"signatures":["2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK"]},"transactionIndex":123,"version":"legacy"},"jsonrpc":"2.0"}
+
+
+FILE out/logs/gettx_2.hdr: saved as i001_evidence/20261226T083354Z-logs_gettx_2.hdr, 124 bytes, sha256 b7410ac6eabcd192abe68e9d84c7df2e9ac3c3748960b2fd2b8b0f143dc971df
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: holosol-fleet
+Content-Length: 1344
+Connection: close
+
+
+
+FILE out/logs/gettx_2.json: saved as i001_evidence/20261226T083354Z-logs_gettx_2.json, 1344 bytes, sha256 6fc4deda8e4cbb229ce7dd8eb0d2ba5f366d306e6855ff7652a29c5c2c153542
+{"id":1,"jsonrpc":"2.0","result":{"blockTime":1796792787,"meta":{"computeUnitsConsumed":27043,"costUnits":28105,"err":null,"fee":5000,"innerInstructions":[],"loadedAddresses":{"readonly":[],"writable":[]},"logMessages":["Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr invoke [1]","Program log: Memo (len 72): \"484150314bb76acbd2e9f9235fed8119c86e1c7fbb33f4a80db13366d5159ee420997c1d\"","Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr consumed 27043 of 200000 compute units","Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr success"],"postBalances":[252000548,523015236],"postTokenBalances":[],"preBalances":[252005548,523015236],"preTokenBalances":[],"rewards":[],"status":{"Ok":null}},"slot":479272200,"transaction":{"message":{"accountKeys":["331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth","MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"],"header":{"numReadonlySignedAccounts":0,"numReadonlyUnsignedAccounts":1,"numRequiredSignatures":1},"instructions":[{"accounts":[],"data":"mhtL31hPup5NSP1kSSGTQM1faJ1vQcYVWHtq3NH62xf4qGQZpcVEQrG3R4Rr13vt3Qvf5JQh5aaUDHSZFAR6yx6rGRtJvp5wZV","programIdIndex":1,"stackHeight":1}],"recentBlockhash":"5wExCW714ZNuxiQXSAqHbzmp2KCrSbPeFWyAFUovoB1m"},"signatures":["2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK"]},"transactionIndex":123,"version":"legacy"}}
+
+FILE out/logs/gettx_3.hdr: saved as i001_evidence/20261226T083354Z-logs_gettx_3.hdr, 124 bytes, sha256 b7410ac6eabcd192abe68e9d84c7df2e9ac3c3748960b2fd2b8b0f143dc971df
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: holosol-fleet
+Content-Length: 1344
+Connection: close
+
+
+
+FILE out/logs/gettx_3.json: saved as i001_evidence/20261226T083354Z-logs_gettx_3.json, 1344 bytes, sha256 6fc4deda8e4cbb229ce7dd8eb0d2ba5f366d306e6855ff7652a29c5c2c153542
+{"id":1,"jsonrpc":"2.0","result":{"blockTime":1796792787,"meta":{"computeUnitsConsumed":27043,"costUnits":28105,"err":null,"fee":5000,"innerInstructions":[],"loadedAddresses":{"readonly":[],"writable":[]},"logMessages":["Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr invoke [1]","Program log: Memo (len 72): \"484150314bb76acbd2e9f9235fed8119c86e1c7fbb33f4a80db13366d5159ee420997c1d\"","Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr consumed 27043 of 200000 compute units","Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr success"],"postBalances":[252000548,523015236],"postTokenBalances":[],"preBalances":[252005548,523015236],"preTokenBalances":[],"rewards":[],"status":{"Ok":null}},"slot":479272200,"transaction":{"message":{"accountKeys":["331nEBz4i3XjyaUHVyHnpw9xBoW7D6P1qMPnUPd76Mth","MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"],"header":{"numReadonlySignedAccounts":0,"numReadonlyUnsignedAccounts":1,"numRequiredSignatures":1},"instructions":[{"accounts":[],"data":"mhtL31hPup5NSP1kSSGTQM1faJ1vQcYVWHtq3NH62xf4qGQZpcVEQrG3R4Rr13vt3Qvf5JQh5aaUDHSZFAR6yx6rGRtJvp5wZV","programIdIndex":1,"stackHeight":1}],"recentBlockhash":"5wExCW714ZNuxiQXSAqHbzmp2KCrSbPeFWyAFUovoB1m"},"signatures":["2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK"]},"transactionIndex":123,"version":"legacy"}}
+
+FILE out/logs/gettx_b64.hdr: saved as i001_evidence/20261226T083354Z-logs_gettx_b64.hdr, 124 bytes, sha256 19850f73c85b7f32d9c2221bde580404ec4a515cf6bdf698c29e4639b5057ac6
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: holosol-fleet
+Content-Length: 1114
+Connection: close
+
+
+
+FILE out/logs/gettx_b64.json: saved as i001_evidence/20261226T083354Z-logs_gettx_b64.json, 1114 bytes, sha256 bca870d8d427e440d678b605bd1d7632eba4f5e2eb047ecb5803e514d515c8cb
+{"id":1,"result":{"blockTime":1796792787,"meta":{"computeUnitsConsumed":27043,"costUnits":28105,"err":null,"fee":5000,"innerInstructions":[],"loadedAddresses":{"readonly":[],"writable":[]},"logMessages":["Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr invoke [1]","Program log: Memo (len 72): \"484150314bb76acbd2e9f9235fed8119c86e1c7fbb33f4a80db13366d5159ee420997c1d\"","Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr consumed 27043 of 200000 compute units","Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr success"],"postBalances":[252000548,523015236],"postTokenBalances":[],"preBalances":[252005548,523015236],"preTokenBalances":[],"rewards":[],"status":{"Ok":null}},"slot":479272200,"transaction":["AV5esB6HB0+7it+X2eJv4QKyL6sEjbmufWK7zuYi6uXuc/VsDuYPWsi86KJwGeg6JcGe2O0SL87t9DN9vKnhHQgBAAECHjtqy+vS8NgfhjIH8qGOUtMwZzdrnAaB2lFxHPPK7C4FSlNamSkhBk0k6HFg2jh8fDW13bySu4HkH6hAQQVEjUlT4voAdUIKYEKLWQyZNVwnjjYlDZSaS0KRWphtb3aUAQEASDQ4NDE1MDMxNGJiNzZhY2JkMmU5ZjkyMzVmZWQ4MTE5Yzg2ZTFjN2ZiYjMzZjRhODBkYjEzMzY2ZDUxNTllZTQyMDk5N2MxZA==","base64"],"transactionIndex":123,"version":"legacy"},"jsonrpc":"2.0"}
+
+
+FILE out/logs/health.hdr: saved as i001_evidence/20261226T083354Z-logs_health.hdr, 122 bytes, sha256 9c4c6520c33bfdfd5b2bf5962db4fe36a15b507769e914f77fcfd0542eac3b46
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: holosol-fleet
+Content-Length: 39
+Connection: close
+
+
+
+FILE out/logs/health.json: saved as i001_evidence/20261226T083354Z-logs_health.json, 39 bytes, sha256 a94b1df49cd1f0179f5e1110f80d13b97bb84f3ae1310ff67829d68db89df390
+{"jsonrpc":"2.0","result":"ok","id":1}
+
+
+FILE out/logs/minledger.hdr: saved as i001_evidence/20261226T083354Z-logs_minledger.hdr, 122 bytes, sha256 fb41882e78b7d000e1ad673de44a7ac18ad2b61b691fb28ae28f6d69603d1653
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: holosol-fleet
+Content-Length: 44
+Connection: close
+
+
+
+FILE out/logs/minledger.json: saved as i001_evidence/20261226T083354Z-logs_minledger.json, 44 bytes, sha256 8f09e0673d8fa4355ef49b5c6eb901fddf97eb81faf95dd7d27812c789ab2875
+{"jsonrpc":"2.0","result":486047932,"id":1}
+
+
+FILE out/logs/sigstat_1.hdr: saved as i001_evidence/20261226T083354Z-logs_sigstat_1.hdr, 121 bytes, sha256 f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: public-pool
+Content-Length: 101
+Connection: close
+
+
+
+FILE out/logs/sigstat_1.json: saved as i001_evidence/20261226T083354Z-logs_sigstat_1.json, 101 bytes, sha256 82d1015be366ba9012256d3c076c5c909a5054be18a6fbc8f8826d3a399d65b6
+{"jsonrpc":"2.0","result":{"context":{"apiVersion":"4.5.2","slot":486131290},"value":[null]},"id":1}
+
+
+FILE out/logs/sigstat_2.hdr: saved as i001_evidence/20261226T083354Z-logs_sigstat_2.hdr, 121 bytes, sha256 f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: public-pool
+Content-Length: 101
+Connection: close
+
+
+
+FILE out/logs/sigstat_2.json: saved as i001_evidence/20261226T083354Z-logs_sigstat_2.json, 101 bytes, sha256 03d1f6883a38121c5fc7a4e0219c46d6b059b4291814d6313d4efa52b08c7713
+{"jsonrpc":"2.0","result":{"context":{"apiVersion":"4.5.2","slot":486131301},"value":[null]},"id":1}
+
+
+FILE out/logs/sigstat_3.hdr: saved as i001_evidence/20261226T083354Z-logs_sigstat_3.hdr, 121 bytes, sha256 f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: public-pool
+Content-Length: 101
+Connection: close
+
+
+
+FILE out/logs/sigstat_3.json: saved as i001_evidence/20261226T083354Z-logs_sigstat_3.json, 101 bytes, sha256 42307ed4ad78181cf8ba1953456bb8d1e21c4296eb01c7de941655f05adc87d0
+{"jsonrpc":"2.0","result":{"context":{"apiVersion":"4.5.2","slot":486131308},"value":[null]},"id":1}
+
+
+FILE out/logs/sigstat_4.hdr: saved as i001_evidence/20261226T083354Z-logs_sigstat_4.hdr, 121 bytes, sha256 f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: public-pool
+Content-Length: 101
+Connection: close
+
+
+
+FILE out/logs/sigstat_4.json: saved as i001_evidence/20261226T083354Z-logs_sigstat_4.json, 101 bytes, sha256 cf64b0f07025c02cd4c6f42048658603346ae82fcd13dcb36cd467ee5ed72798
+{"jsonrpc":"2.0","result":{"context":{"apiVersion":"4.5.2","slot":486131315},"value":[null]},"id":1}
+
+
+FILE out/logs/sigstat_5.hdr: saved as i001_evidence/20261226T083354Z-logs_sigstat_5.hdr, 121 bytes, sha256 f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: public-pool
+Content-Length: 101
+Connection: close
+
+
+
+FILE out/logs/sigstat_5.json: saved as i001_evidence/20261226T083354Z-logs_sigstat_5.json, 101 bytes, sha256 e6f34e88d78600724fb254d3bd9017a4376662adbe510e34694aa3e420bf2a88
+{"jsonrpc":"2.0","result":{"context":{"apiVersion":"4.5.2","slot":486131321},"value":[null]},"id":1}
+
+
+FILE out/logs/slot.hdr: saved as i001_evidence/20261226T083354Z-logs_slot.hdr, 134 bytes, sha256 b649d72a0cf5bd9cadd9790f70d25be63b9573804e7f2237baa20c568958e72d
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: public-pool-fresh-getslot
+Content-Length: 43
+Connection: close
+
+
+
+FILE out/logs/slot.json: saved as i001_evidence/20261226T083354Z-logs_slot.json, 43 bytes, sha256 98492c91965447b88e7577645a88b7d06f9ab8088708d73706af38cd8265435e
+{"jsonrpc":"2.0","id":1,"result":486131367}
+
+FILE out/logs/transcript.txt: saved as i001_evidence/20261226T083354Z-logs_transcript.txt, 1279 bytes, sha256 20061d047bd4e3bf3847646746e478ec8c45ca9156d7939f466cb75be095f29f
+2026-12-26T08:32:00.860Z sigstat_1 ms=1417 up=public-pool "[null]"
+2026-12-26T08:32:03.286Z sigstat_2 ms=420 up=public-pool "[null]"
+2026-12-26T08:32:04.715Z sigstat_3 ms=334 up=public-pool "[null]"
+2026-12-26T08:32:06.057Z sigstat_4 ms=446 up=public-pool "[null]"
+2026-12-26T08:32:07.511Z sigstat_5 ms=301 up=public-pool "[null]"
+2026-12-26T08:32:08.822Z gettx_1 ms=1632 up=holosol-fleet "{\"blockTime\":1796792787,\"meta\":{\"computeUnitsConsumed\":27043,\"costUnits\":28105,\"err\":null,\"fee\":5000,\"innerIns"
+2026-12-26T08:32:11.473Z gettx_2 ms=371 up=holosol-fleet "{\"blockTime\":1796792787,\"meta\":{\"computeUnitsConsumed\":27043,\"costUnits\":28105,\"err\":null,\"fee\":5000,\"innerIns"
+2026-12-26T08:32:12.852Z gettx_3 ms=710 up=holosol-fleet "{\"blockTime\":1796792787,\"meta\":{\"computeUnitsConsumed\":27043,\"costUnits\":28105,\"err\":null,\"fee\":5000,\"innerIns"
+2026-12-26T08:32:14.577Z firstblock ms=434 up=holosol-fleet "0"
+2026-12-26T08:32:15.019Z minledger ms=859 up=holosol-fleet "486047932"
+2026-12-26T08:32:15.893Z blocktime ms=821 up=holosol-fleet "1796792787"
+2026-12-26T08:32:16.721Z health ms=545 up=holosol-fleet "ok"
+2026-12-26T08:32:17.273Z slot ms=390 up=public-pool-fresh-getslot "486131367"
+2026-12-26T08:32:47.556Z gettx_b64 up=holosol-fleet
+
+
+FILE out/run1/mainnet-status.json: saved as i001_evidence/20261226T083354Z-run1_mainnet-status.json, 2725 bytes, sha256 8029391ec580a01383019a79e0a3a5d9a8d393e404939219ff2fbab490fb8909
+{
+  "version": "happ-mainnet-status/1",
+  "scope": "Synthetic public demo only",
+  "payload_hex": "484150314bb76acbd2e9f9235fed8119c86e1c7fbb33f4a80db13366d5159ee420997c1d",
+  "solana": {
+    "status": "finalized",
+    "slot": 479272200,
+    "signature": "2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK",
+    "fee_lamports": 5000,
+    "kind": "memo-v2 only; exact signed message and no transfer independently read back through both official RPC hostnames",
+    "message_sha256": "dbc4b4bb75ad76aac1f9fd4a35b70fba0c630deb193c7e0fb060aa22674aaade",
+    "explorer": "https://explorer.solana.com/tx/2tS3kRNdYGKRLUy2xwHseo4jp4yAKTUgPoDS1EG2Wakp4Lf6m7fMk5BkG7aE4PABj5krMNiYQFjy5ZZbXcq8Z7cK"
+  },
+  "qwencoin": {
+    "txid": "dc7b003ec5fe64048ae699e2dae6eb870a61e59a82e63b6b75617eb75c8466da",
+    "block": "0079ea3c7920cfeed01bad403654d53920f70f4936586bf84688747c91cfb6e2",
+    "fee_atoms": 477,
+    "proof": "qwencoin-mainnet-inclusion.json",
+    "confirmations_at_check": 2,
+    "height": 17728,
+    "status": "confirmed"
+  },
+  "bitcoin": {
+    "status": "OpenTimestamps mainnet block verified against two public block sources",
+    "proof": "checkpoint.bin.ots",
+    "proof_sha256": "9e4b6b4cca255fe6d978779ae36bf0f11370661828b5024e91e488bb09bb1bb9",
+    "direct_btc_transaction": true,
+    "block": 979368,
+    "block_hash": "00000000000000000000b4636d131bc352efc67a0c43d9661af47666a09b86fd",
+    "confirmations_at_verification": 7,
+    "evidence": "happ/receipts/bitcoin-mainnet-inclusion.json",
+    "direct": {
+      "txid": "78ecaf3c986809115a17c1bd3e440de80ff53bb72b317dc05beaa7f8ea2cb544",
+      "explorer": "https://mempool.space/tx/78ecaf3c986809115a17c1bd3e440de80ff53bb72b317dc05beaa7f8ea2cb544",
+      "exact_payload": true,
+      "fee_sats": 200,
+      "change_sats": 3700,
+      "status": "confirmed; Merkle inclusion verified against two public block sources",
+      "block": 979376,
+      "block_hash": "000000000000000000002575dccb149721ff7596dcdf77889353c74617047854",
+      "evidence": "happ/receipts/bitcoin-direct-mainnet-inclusion.json"
+    }
+  },
+  "arbitrum": {
+    "value_wei": 0,
+    "last_finalized_height": 531631508,
+    "status": "RPC-finalized; not an independent Ethereum L1 settlement proof",
+    "explorer": "https://arbiscan.io/tx/0x4ef7585df75bcc6fb1d28fc6641b545889adea15f28af896da7848faecc05710",
+    "exact_payload": true,
+    "fee_wei": 434083404000,
+    "block": 531629016,
+    "block_hash": "0xe71419bdb15a10dad5a8df39cffa4815d46df039a1bed6f4b9523609e5804520",
+    "txid": "0x4ef7585df75bcc6fb1d28fc6641b545889adea15f28af896da7848faecc05710",
+    "last_finalized_hash": "0x53a377cb665861847b334c09ed97aba24fddc9c1fdb4bbd7449f839bb5c72cf3"
+  }
+}
+
+
+FILE out/run1/st_1.hdr: saved as i001_evidence/20261226T083354Z-run1_st_1.hdr, 121 bytes, sha256 f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: public-pool
+Content-Length: 101
+Connection: close
+
+
+
+FILE out/run1/st_1.json: saved as i001_evidence/20261226T083354Z-run1_st_1.json, 101 bytes, sha256 78936228a27e46eb10bcf85cf4bb06ed793e382b9f44d25ab52560689e2be74e
+{"jsonrpc":"2.0","result":{"context":{"apiVersion":"4.5.2","slot":486131597},"value":[null]},"id":1}
+
+
+FILE out/run1/st_2.hdr: saved as i001_evidence/20261226T083354Z-run1_st_2.hdr, 121 bytes, sha256 f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: public-pool
+Content-Length: 101
+Connection: close
+
+
+
+FILE out/run1/st_2.json: saved as i001_evidence/20261226T083354Z-run1_st_2.json, 101 bytes, sha256 0c21d249035047df56bc6e5d3037aa2fde106f76c2486f46855005e8baa54764
+{"jsonrpc":"2.0","result":{"context":{"apiVersion":"4.5.2","slot":486131601},"value":[null]},"id":1}
+
+
+FILE out/run1/st_3.hdr: saved as i001_evidence/20261226T083354Z-run1_st_3.hdr, 121 bytes, sha256 f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: public-pool
+Content-Length: 101
+Connection: close
+
+
+
+FILE out/run1/st_3.json: saved as i001_evidence/20261226T083354Z-run1_st_3.json, 101 bytes, sha256 a03e7720a97566864b148a8620b19e2178af20d664727f099400b2cd13eb4ead
+{"jsonrpc":"2.0","result":{"context":{"apiVersion":"4.5.2","slot":486131607},"value":[null]},"id":1}
+
+
+FILE out/run1/st_4.hdr: saved as i001_evidence/20261226T083354Z-run1_st_4.hdr, 121 bytes, sha256 f4fe61bb1fc565a4f53d49e80a35b1c76a46525e173a80aad92546961285a131
+HTTP/1.1 200 X
+Content-Type: application/json
+x-proxy-upstream: public-pool
+Content-Length: 101
+Connection: close
+
+
+
+FILE out/run1/st_4.json: saved as i001_evidence/20261226T083354Z-run1_st_4.json, 101 bytes, sha256 3851e6a42dc040f30e93785800e0d381bbb222c2ced0097ed13ee0dd42bc91bd
+{"jsonrpc":"2.0","result":{"context":{"apiVersion":"4.5.2","slot":486131612},"value":[null]},"id":1}
+

@@ -1,0 +1,5 @@
+timestamp_utc: 2026-12-26T15:37:02.366Z
+target: http://solana.box
+elapsed_ms: 33
+curl_exit_code: 6
+stderr: curl: (6) Could not resolve host: solana.box
